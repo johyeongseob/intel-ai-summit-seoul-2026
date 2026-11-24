@@ -1,0 +1,9 @@
+model,episodes,deliberate_failures,request_threshold_pct,successes,trials
+act-onecube50-10ep,50,0,10,7,10
+act-onecube50-10ep,50,0,30,6,10
+act-onecube50-10ep,50,0,50,6,10
+act-onecube50-10ep,50,0,70,10,10
+act-onecube100-10ep,100,16,10,3,10
+act-onecube100-10ep,100,16,30,3,10
+act-onecube100-10ep,100,16,50,0,10
+act-onecube100-10ep,100,16,70,4,10

@@ -9,10 +9,16 @@ plugin scene:
 - every reset (start, **Reset Scene**, ``POST /reset``) places the three cubes at random
   positions on the mat in front of the arm, clear of each other, of the PLACE AREA and of
   the arm (:func:`reset_cubes`).
+
+One-cube mode (``HANDSON_ONE_CUBE=1``), as at the session, where the presenter put one cube on
+the table at a time: each reset puts a single cube on the mat, its colour drawn from a shuffled
+bag of the three (so the colours come up equally often; ``HANDSON_SEED`` fixes the order), and
+hides the other two (made invisible and moved far off the mat).
 """
 
 from __future__ import annotations
 
+import os
 from dataclasses import replace
 from pathlib import Path
 
@@ -50,23 +56,72 @@ CUBE_MIN_SEP = 0.08
 PLACE_MIN_SEP = 0.10
 """Cube centres at least 10 cm from the PLACE AREA's centre, so no cube starts in it."""
 SPAWN_TRIES = 50
+PARK_XY = ((-2.0, 2.0), (-2.0, -2.0))
+"""Where one-cube mode leaves the two unused cubes: far off the mat, out of the arm's reach."""
+
+
+def one_cube_mode() -> bool:
+    """Whether ``HANDSON_ONE_CUBE`` asks for a single cube on the mat each episode."""
+    return os.environ.get("HANDSON_ONE_CUBE", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+class _ColourBag:
+    """The next cube colour from a shuffled bag of the three, refilled when empty."""
+
+    def __init__(self) -> None:
+        seed = os.environ.get("HANDSON_SEED")
+        self._rng = np.random.default_rng(int(seed) if seed else None)
+        self._bag: list[str] = []
+
+    def next(self) -> str:
+        if not self._bag:
+            self._bag = [str(name) for name in self._rng.permutation(list(CUBES))]
+        return self._bag.pop()
+
+
+_COLOURS: _ColourBag | None = None
+
+
+def _cube_geoms(model: object, cube: str) -> list[int]:
+    import mujoco  # noqa: PLC0415
+
+    body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, cube)
+    return [g for g in range(model.ngeom) if model.geom_bodyid[g] == body]
+
+
+_ALPHA: dict[int, float] = {}
+"""Each cube geom's alpha in the scene file, saved before it is first hidden."""
+
+
+def _show(model: object, cube: str, visible: bool) -> None:
+    """Make *cube* visible or invisible to every camera (its geoms' alpha)."""
+    for geom in _cube_geoms(model, cube):
+        _ALPHA.setdefault(geom, float(model.geom_rgba[geom, 3]))
+        model.geom_rgba[geom, 3] = _ALPHA[geom] if visible else 0.0
 
 
 def reset_cubes(model: object, data: object, rng: np.random.Generator, robot_roots: tuple[int, ...] = ()) -> None:
-    """Put the three cubes at random, well-separated positions with random yaws.
+    """Put the cubes at random, well-separated positions with random yaws.
 
     The plugin's own sampler keeps the last draw when a crowded layout has no clear position
     left; here a whole layout is drawn again until every cube is on the mat and clear of the
-    others, of the PLACE AREA and of the arm.
+    others, of the PLACE AREA and of the arm. In one-cube mode only the episode's cube is placed
+    on the mat; the other two are hidden and parked far away.
     """
     import mujoco  # noqa: PLC0415
 
+    global _COLOURS  # noqa: PLW0603
+    on_mat = CUBES
+    if one_cube_mode():
+        _COLOURS = _COLOURS or _ColourBag()
+        on_mat = (_COLOURS.next(),)
+    joints = tuple(f"{cube}:joint" for cube in on_mat)
     footprint = arm_footprint(model, data, robot_roots, ARM_FOOTPRINT_HEIGHT)
-    padding = object_radius(model, CUBE_JOINTS) + ARM_CLEARANCE if footprint is not None else 0.0
+    padding = object_radius(model, joints) + ARM_CLEARANCE if footprint is not None else 0.0
     positions: list[tuple[float, float]] = []
     for _ in range(SPAWN_TRIES):
         positions = sample_object_positions(
-            len(CUBES),
+            len(on_mat),
             rng=rng,
             center=SPAWN_CENTER,
             min_r=SPAWN_MIN_R,
@@ -83,12 +138,32 @@ def reset_cubes(model: object, data: object, rng: np.random.Generator, robot_roo
         clear = all(np.hypot(*(q - PLACE_AREA_XY)) >= PLACE_MIN_SEP for q in p)
         off_arm = footprint is None or all(footprint.distance(tuple(q)) >= padding for q in p)
         (x0, x1), (y0, y1) = MAT_XY
-        on_mat = bool(np.all((p[:, 0] >= x0) & (p[:, 0] <= x1) & (p[:, 1] >= y0) & (p[:, 1] <= y1)))
-        if apart and clear and off_arm and on_mat:
+        inside = bool(np.all((p[:, 0] >= x0) & (p[:, 0] <= x1) & (p[:, 1] >= y0) & (p[:, 1] <= y1)))
+        if apart and clear and off_arm and inside:
             break
-    for joint, xy in zip(CUBE_JOINTS, positions, strict=True):
+    for joint, xy in zip(joints, positions, strict=True):
         place_freejoint(model, data, joint, xy, rng, z=CUBE_HALF + 0.002)
+    parked = [cube for cube in CUBES if cube not in on_mat]
+    for cube, xy in zip(parked, PARK_XY, strict=False):
+        place_freejoint(model, data, f"{cube}:joint", xy, rng, z=CUBE_HALF + 0.002)
+    for cube in CUBES:
+        _show(model, cube, cube in on_mat)
     mujoco.mj_forward(model, data)
+
+
+def cube_on_mat(model: object, data: object) -> str | None:
+    """The cube nearest the mat's centre, if any cube lies on the mat (one-cube mode's cube)."""
+    import mujoco  # noqa: PLC0415
+
+    (x0, x1), (y0, y1) = MAT_XY
+    best, best_d = None, float("inf")
+    for cube in CUBES:
+        x, y = data.xpos[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, cube)][:2]
+        if x0 - 0.05 <= x <= x1 + 0.05 and y0 - 0.05 <= y <= y1 + 0.05:
+            d = float(np.hypot(x - (x0 + x1) / 2, y - (y0 + y1) / 2))
+            if d < best_d:
+                best, best_d = cube, d
+    return best
 
 
 def _build_reset(_scene, _profile, _arms, robot_roots):  # noqa: ANN001, ANN202

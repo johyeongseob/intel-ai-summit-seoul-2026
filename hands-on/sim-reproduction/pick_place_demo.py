@@ -244,8 +244,18 @@ class PickPlaceDemonstrator:
         self._cube_name = name
         self._cube, self._cube_dof = self._cube_ids[name]
 
-    def _next_cube(self) -> str:
-        """The cube for a new episode: ``cube``, or the next one from a shuffled bag of ``cubes``."""
+    def _next_cube(self, data: object) -> str:
+        """The cube for a new episode: ``cube``, or the next one from a shuffled bag of ``cubes``.
+
+        In the hands-on scene's one-cube mode the scene has already chosen it: the cube on the mat.
+        """
+        if self.config.cubes:
+            import handson_scene  # noqa: PLC0415
+
+            if handson_scene.one_cube_mode():
+                on_mat = handson_scene.cube_on_mat(self.model, data)
+                if on_mat in self._cube_ids:
+                    return on_mat
         if not self.config.random_target:
             return self.config.cube
         if not self._bag:
@@ -375,7 +385,7 @@ class PickPlaceDemonstrator:
             self._setpoint = self.ik.tcp(data).copy()
             self._yaw = self.ik.gripper_yaw(data)
         if self._episode_cube is None:  # a new episode: draw its target cube
-            self._episode_cube = self._next_cube()
+            self._episode_cube = self._next_cube(data)
             self._set_cube(self._episode_cube)
             self.stats.picked[self._episode_cube] = self.stats.picked.get(self._episode_cube, 0) + 1
         cube = self._cube_pos(data)
