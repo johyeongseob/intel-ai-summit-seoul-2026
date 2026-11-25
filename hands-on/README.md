@@ -86,11 +86,18 @@ python3 ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/eval_drive.py --t
 
 Before restarting the simulation, turn off **Teleoperate** in Studio and run `pkill -f _owner_worker`: the simulation's owner process can outlive `Ctrl+C`, and a new start then fails with `no state received from owner`.
 
-### M5 result
+### M4 result
+
+<p align="center">
+  <img src="images/sim-m4-start-episode.webp" alt="Studio recording view with Teleoperate on and the Start episode button outlined; a red cube waits on the mat" width="49%">
+  <img src="images/sim-m4-accept.webp" alt="Studio recording view after a demonstration, the cube in the PLACE AREA and the Accept button outlined" width="49%">
+  <br>
+  <em>Recording in Studio: <b>Start episode</b> with the cube on the mat (left), then <b>Accept</b> once the demonstrator has placed it in the PLACE AREA (right).</em>
+</p>
 
 #### First set: 50 episodes
 
-Studio recorded **50 episodes** into the dataset `handson_one_cube` with **Start episode** → **Accept**, under the task text `pick a cube and place it in the place area`. With `HANDSON_ONE_CUBE=1` the scene puts a single cube on the mat each episode, as at the session, and hides the other two: 16 red, 17 blue, 17 yellow, each at a random position, with the PLACE AREA fixed. This first set has no deliberate failures. A demonstration took 4.5–5.5 s, and the 50 took about 10 minutes to record. The demonstrator acted as the leader arm (autopilot `leader` mode, read by Studio's MuJoCo Virtual Leader), and `record_helper.py` reset the scene, ran each demonstration and told when to click.
+**50 episodes** were recorded in Studio with **Start episode** → **Accept** into the dataset `handson_one_cube`, with the task text `pick a cube and place it in the place area`. With `HANDSON_ONE_CUBE=1`, each episode puts a single cube at a random position on the mat, and the PLACE AREA stays fixed. This first set has no deliberate failures. A demonstration took 4.5–5.5 s, and the 50 took about 10 minutes to record. The demonstrator acted as the leader arm (autopilot `leader` mode, read by Studio's MuJoCo Virtual Leader), and `record_helper.py` reset the scene, ran each demonstration and told when to click.
 
 ```bash
 cd ~/work/physicalai
