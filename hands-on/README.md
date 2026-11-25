@@ -106,14 +106,14 @@ HANDSON_ONE_CUBE=1 HANDSON_SEED=3 uv run --no-sync python ~/intel-ai-summit-seou
 python3 ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/record_helper.py --episodes 50
 ```
 
-### M6 result
+### M5 result
 
 #### First run: 50 episodes
 
 <p align="center">
   <img src="images/sim-m5-run-model-stage1.webp" alt="The first ACT model in Studio missing a blue cube, then grasping it again and placing it in the PLACE AREA" width="80%">
   <br>
-  <em>Run model in Studio: <code>act-onecube50-10ep</code> (OpenVINO · GPU) misses the blue cube and carries an empty gripper to the PLACE AREA, then comes back, grasps the cube and places it.</em>
+  <em>Run model in Studio: <code>act-onecube50-10ep</code> (OpenVINO · GPU) misses the blue cube, then grasps it again and places it.</em>
 </p>
 
 ACT was trained on the iGPU (XPU) for 10 epochs (10,940 steps, batch size 8). Of the 50 episodes, 45 were for training and 5 for validation. Training took 1 h 57 min.
@@ -124,7 +124,7 @@ ACT was trained on the iGPU (XPU) for 10 epochs (10,940 steps, batch size 8). Of
   <em>Loss of the first run (log scale); the numbers are in <a href="results/m5-stage1-act-loss.csv"><code>results/m5-stage1-act-loss.csv</code></a>.</em>
 </p>
 
-The validation loss fell from 1.64 after the first epoch to 0.139 after the tenth, still edging down at the end. Run in Studio with OpenVINO on the GPU and measured with `eval_policy.py`, the model placed the cube in **13 of 20 trials (65%)**: each trial reset the scene and gave the model 30 s to rest the cube in the PLACE AREA for 2 s. Seven successes took one grasp (5.6–6.3 s, about as long as a demonstration); six came after a missed grasp and a new one (9.6–25.8 s). In the failures watched on video, the arm closed beside the cube and carried an empty gripper to the PLACE AREA. The training set had no recoveries, so the second set adds them.
+The validation loss fell from 1.64 after the first epoch to 0.139 after the tenth, still edging down at the end. Run in Studio with OpenVINO on the GPU and measured with `eval_policy.py`, the model placed the cube in **13 of 20 trials (65%)**: each trial reset the scene and counted a success if, within 30 s, the cube stayed still in the PLACE AREA for 2 s. Seven successes took one grasp (5.6–6.3 s, about as long as a demonstration); six came after a missed grasp and a new one (9.6–25.8 s). In the failures watched on video, the arm closed beside the cube and carried an empty gripper to the PLACE AREA. The training set had no recoveries; a second set that adds them is covered under [Analysis](#analysis).
 
 ```bash
 cd ~/work/physicalai
@@ -135,9 +135,13 @@ python3 ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/eval_policy.py --
 
 ### Chunk request setting
 
-ACT predicts a chunk of 100 actions at a time, and Studio's **Run model** asks for the next chunk while the current one plays. **Request the next chunk at** sets when: it is the share of the chunk still left in the queue (`request_threshold` in `physicalai.runtime`). At 50%, the default, the model looks at the cameras again after 50 actions, about 1.7 s at 30 Hz; at 30% after 70 actions, and at 70% after 30. Switching chunks less often means fewer jumps where a new chunk takes over, and switching more often means newer images. The ACT paper sets no such share: it either plays a whole chunk or predicts at every step and averages the overlapping chunks (temporal ensembling), which Studio does not offer.
+<p align="center">
+  <img src="images/sim-m5-chunk-setting.webp" alt="Studio Running model page for act-onecube50-10ep with Synchronous execution, a 30 Hz action rate, and the Request the next chunk at slider at 50 percent outlined" width="80%">
+  <br>
+  <em>Run model in Studio: <b>Request the next chunk at</b> (default 50%).</em>
+</p>
 
-Both models, from the 50- and the 100-episode datasets, were measured at 10%, 30%, 50%, and 70%, 10 trials each, with `eval_sweep.py`. It runs the model through Studio's runtime session (Synchronous, OpenVINO on the GPU) and starts every trial the way the recorded episodes started: it stops the model, brings the arm to the demonstrator's home, puts a new cube on the mat, reconnects Studio's devices, and starts the model again. A trial succeeds when the cube rests still in the PLACE AREA for 2 s within 30 s. Studio eased each newly started model in over 0.5 s (`--grace-s`; Run model uses 3 s), and Windows was in its **Best performance** power mode.
+ACT predicts 100 actions at a time, and **Request the next chunk at** sets how much of the current chunk is left when Studio asks for the next one (`request_threshold` in `physicalai.runtime`): at the default 50% the model looks at the cameras again every 50 actions (about 1.7 s at 30 Hz), at 70% every 30. Fewer switches mean fewer jumps between chunks; more mean newer images. The 50- and the 100-episode models (see [Analysis](#analysis)) were measured at 10%, 30%, 50% and 70%, 10 trials each, with `eval_sweep.py`, which runs the model through Studio's runtime session (Synchronous, OpenVINO on the GPU), starts every trial from the demonstrator's home with a new cube, and uses the same success test.
 
 <p align="center">
   <img src="images/sim-m5-chunk-sweep.svg" alt="Success rate of both models at 10, 30, 50 and 70 percent: the 50-episode model 7, 6, 6 and 10 of 10; the 100-episode model 3, 3, 0 and 4 of 10" width="80%">
@@ -145,7 +149,7 @@ Both models, from the 50- and the 100-episode datasets, were measured at 10%, 30
   <em>Success rate at each setting, 10 trials per point; the numbers are in <a href="results/m5-chunk-sweep.csv"><code>results/m5-chunk-sweep.csv</code></a>.</em>
 </p>
 
-The 50-episode model did better at every setting, 60–100% against 0–40% for the 100-episode model (see Analysis). Neither curve is a clean trade-off. The 50-episode model did best at 70% (10 of 10), where it looks at the cameras about every second and corrects the grasp most often; between 10%, 30% and 50% (7, 6 and 6 of 10) the differences are within what 10 trials can tell apart.
+The 50-episode model did better at every setting: it succeeded in 6–10 of 10 trials, the 100-episode model in 0–4. Neither curve is a clean trade-off. The 50-episode model did best at 70% (10 of 10), where it looks at the cameras about every second and corrects the grasp most often.
 
 ```bash
 cd ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction
@@ -162,7 +166,7 @@ cd ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction
   <em>All 20 trials of <code>act-onecube50-10ep</code> at 70% (overview camera, real time): green, a success and its time; red, a failure. A tile that ends early holds its last frame.</em>
 </p>
 
-The best pair in the sweep, the 50-episode model at 70%, was measured again over 20 trials with the same script: it placed the cube in **14 of 20 (70%)**, and with the sweep's 10 of 10, in **24 of 30 (80%)**. The successes took 5.3–26.7 s, the slower ones after a missed grasp and a new one. In most failures the arm pushed the cube to the right edge of the mat or off it, where no training episode had placed one (see Limitations). The arm shakes where a new chunk takes over about every second, but it corrects the grasp each time and closes on the cube accurately.
+The best pair in the sweep, the 50-episode model at 70%, was measured again over 20 trials with the same script: it placed the cube in **14 of 20 (70%)**, and with the sweep's 10 of 10, in **24 of 30 (80%)**. The successes took 5.3–26.7 s, the slower ones after a missed grasp and a new one. In most failures the arm pushed the cube to the right edge of the mat or off it, where no training episode had placed one (see [Limitations](#limitations)). The arm shakes where a new chunk takes over about every second, but it corrects the grasp each time and closes on the cube accurately.
 
 ```bash
 ~/work/physical-ai-studio/application/backend/.venv/bin/python eval_sweep.py \
