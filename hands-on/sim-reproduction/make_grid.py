@@ -3,7 +3,7 @@
 Each tile is one trial's overview camera, labelled with its number and result (green text for a
 success, with its time; red for a failure); a tile that ends early holds its last frame. ::
 
-    python make_grid.py runs/act-onecube100-10ep_30 --cols 4 --out images/sim-m6-final-grid.webp
+    python make_grid.py runs/act-onecube100-10ep_30 --cols 4 --out images/sim-m5-final-grid.webp
 """
 
 from __future__ import annotations

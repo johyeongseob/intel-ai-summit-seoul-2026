@@ -80,7 +80,7 @@ python3 ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/eval_drive.py --t
 ### M4 result
 
 <p align="center">
-  <img src="images/sim-m4-mat.png" alt="Simulated work mat with a millimetre grid, X and Y axes, and a dashed PLACE AREA" width="60%">
+  <img src="images/sim-m3-mat.png" alt="Simulated work mat with a millimetre grid, X and Y axes, and a dashed PLACE AREA" width="60%">
   <br>
   <em>The simulated work mat, with ticks to X 300 and Y 200 mm as on the session mat. The arm stands below the X axis at X = 100 mm, facing +Y.</em>
 </p>
@@ -114,7 +114,7 @@ python3 ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/record_helper.py 
 #### First run: 50 episodes
 
 <p align="center">
-  <img src="images/sim-m6-run-model-stage1.webp" alt="The first ACT model in Studio missing a blue cube, then grasping it again and placing it in the PLACE AREA" width="80%">
+  <img src="images/sim-m5-run-model-stage1.webp" alt="The first ACT model in Studio missing a blue cube, then grasping it again and placing it in the PLACE AREA" width="80%">
   <br>
   <em>Run model in Studio: <code>act-onecube50-10ep</code> (OpenVINO · GPU) misses the blue cube and carries an empty gripper to the PLACE AREA, then comes back, grasps the cube and places it.</em>
 </p>
@@ -122,9 +122,9 @@ python3 ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/record_helper.py 
 ACT was trained on the iGPU (XPU) for 10 epochs (10,940 steps, batch size 8). Of the 50 episodes, 45 were for training and 5 for validation. Training took 1 h 57 min.
 
 <p align="center">
-  <img src="images/sim-m6-loss-stage1.svg" alt="Training and validation loss of the first ACT run on a log scale over 10,940 steps" width="80%">
+  <img src="images/sim-m5-loss-stage1.svg" alt="Training and validation loss of the first ACT run on a log scale over 10,940 steps" width="80%">
   <br>
-  <em>Loss of the first run (log scale); the numbers are in <a href="results/m6-stage1-act-loss.csv"><code>results/m6-stage1-act-loss.csv</code></a>.</em>
+  <em>Loss of the first run (log scale); the numbers are in <a href="results/m5-stage1-act-loss.csv"><code>results/m5-stage1-act-loss.csv</code></a>.</em>
 </p>
 
 The validation loss fell from 1.64 after the first epoch to 0.139 after the tenth, still edging down at the end. Run in Studio with OpenVINO on the GPU and measured with `eval_policy.py`, the model placed the cube in **13 of 20 trials (65%)**: each trial reset the scene and gave the model 30 s to rest the cube in the PLACE AREA for 2 s. Seven successes took one grasp (5.6–6.3 s, about as long as a demonstration); six came after a missed grasp and a new one (9.6–25.8 s). In the failures watched on video, the arm closed beside the cube and carried an empty gripper to the PLACE AREA. The training set had no recoveries, so the second set adds them.
@@ -143,9 +143,9 @@ ACT predicts a chunk of 100 actions at a time, and Studio's **Run model** asks f
 Both models, from the 50- and the 100-episode datasets, were measured at 10%, 30%, 50%, and 70%, 10 trials each, with `eval_sweep.py`. It runs the model through Studio's runtime session (Synchronous, OpenVINO on the GPU) and starts every trial the way the recorded episodes started: it stops the model, brings the arm to the demonstrator's home, puts a new cube on the mat, reconnects Studio's devices, and starts the model again. A trial succeeds when the cube rests still in the PLACE AREA for 2 s within 30 s. Studio eased each newly started model in over 0.5 s (`--grace-s`; Run model uses 3 s), and Windows was in its **Best performance** power mode.
 
 <p align="center">
-  <img src="images/sim-m6-chunk-sweep.svg" alt="Success rate of both models at 10, 30, 50 and 70 percent: the 50-episode model 7, 6, 6 and 10 of 10; the 100-episode model 3, 3, 0 and 4 of 10" width="80%">
+  <img src="images/sim-m5-chunk-sweep.svg" alt="Success rate of both models at 10, 30, 50 and 70 percent: the 50-episode model 7, 6, 6 and 10 of 10; the 100-episode model 3, 3, 0 and 4 of 10" width="80%">
   <br>
-  <em>Success rate at each setting, 10 trials per point; the numbers are in <a href="results/m6-chunk-sweep.csv"><code>results/m6-chunk-sweep.csv</code></a>.</em>
+  <em>Success rate at each setting, 10 trials per point; the numbers are in <a href="results/m5-chunk-sweep.csv"><code>results/m5-chunk-sweep.csv</code></a>.</em>
 </p>
 
 The 50-episode model did better at every setting, 60–100% against 0–40% for the 100-episode model (see Analysis). Neither curve is a clean trade-off. The 50-episode model did best at 70% (10 of 10), where it looks at the cameras about every second and corrects the grasp most often; between 10%, 30% and 50% (7, 6 and 6 of 10) the differences are within what 10 trials can tell apart.
@@ -160,7 +160,7 @@ cd ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction
 ### Final measurement
 
 <p align="center">
-  <img src="images/sim-m6-final-grid.webp" alt="Twenty trials of the 50-episode model at 70 percent in a grid of 5 columns and 4 rows, each labelled success with its time in green or failure in red" width="100%">
+  <img src="images/sim-m5-final-grid.webp" alt="Twenty trials of the 50-episode model at 70 percent in a grid of 5 columns and 4 rows, each labelled success with its time in green or failure in red" width="100%">
   <br>
   <em>All 20 trials of <code>act-onecube50-10ep</code> at 70% (overview camera, real time): green, a success and its time; red, a failure. A tile that ends early holds its last frame.</em>
 </p>
@@ -171,12 +171,12 @@ The best pair in the sweep, the 50-episode model at 70%, was measured again over
 ~/work/physical-ai-studio/application/backend/.venv/bin/python eval_sweep.py \
     --models act-onecube50-10ep --thresholds 70 --trials 20 --grace-s 0.5 --record ~/eval-runs
 python3 make_grid.py ~/eval-runs/act-onecube50-10ep_70 --cols 5 --tile 240x180 --quality 45 --speed 1 \
-    --out ../images/sim-m6-final-grid.webp
+    --out ../images/sim-m5-final-grid.webp
 ```
 
 ### Analysis
 
-- **More episodes, lower success.** Following the presenter's advice to grow the dataset and record recoveries, 50 more episodes went into `handson_one_cube` (`HANDSON_FAILURE_RATE=0.3`, `HANDSON_SEED=4`): 17 red, 17 blue, 16 yellow, and 16 of them with a deliberate failure and its recovery (9 missed grasps, 7 drops). ACT trained on all 100 for 10 epochs (22,060 steps, 3 h 39 min, final validation loss 0.098 against 0.139; loss in [`results/m6-stage2-act-loss.csv`](results/m6-stage2-act-loss.csv)). This `act-onecube100-10ep` placed the cube in 10 of 40 sweep trials, against 29 of 40 for the 50-episode model. A likely cause is the deliberate miss: the demonstrator closes the gripper 2 cm beside the cube on purpose, and nothing in the images shows which episodes will do so, so behaviour cloning learns to close beside the cube some of the time, as the arm did in the failed trials. A recovery that starts from a mistake the environment makes (the cube nudged, say), with the demonstrator itself always acting correctly, would teach the recovery without the mistake. The presenter's advice to record recoveries assumes a person's varied, natural slips, not a script repeating the same one. The two datasets also differ in size and in training steps, so this comparison does not separate the causes.
+- **More episodes, lower success.** Following the presenter's advice to grow the dataset and record recoveries, 50 more episodes went into `handson_one_cube` (`HANDSON_FAILURE_RATE=0.3`, `HANDSON_SEED=4`): 17 red, 17 blue, 16 yellow, and 16 of them with a deliberate failure and its recovery (9 missed grasps, 7 drops). ACT trained on all 100 for 10 epochs (22,060 steps, 3 h 39 min, final validation loss 0.098 against 0.139; loss in [`results/m5-stage2-act-loss.csv`](results/m5-stage2-act-loss.csv)). This `act-onecube100-10ep` placed the cube in 10 of 40 sweep trials, against 29 of 40 for the 50-episode model. A likely cause is the deliberate miss: the demonstrator closes the gripper 2 cm beside the cube on purpose, and nothing in the images shows which episodes will do so, so behaviour cloning learns to close beside the cube some of the time, as the arm did in the failed trials. A recovery that starts from a mistake the environment makes (the cube nudged, say), with the demonstrator itself always acting correctly, would teach the recovery without the mistake. The presenter's advice to record recoveries assumes a person's varied, natural slips, not a script repeating the same one. The two datasets also differ in size and in training steps, so this comparison does not separate the causes.
 
 ### Limitations
 
