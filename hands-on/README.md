@@ -95,8 +95,6 @@ Before restarting the simulation, turn off **Teleoperate** in Studio and run `pk
   <em>Recording in Studio: <b>Start episode</b> with the cube on the mat (left), then <b>Accept</b> once the demonstrator has placed it in the PLACE AREA (right).</em>
 </p>
 
-#### First set: 50 episodes
-
 **50 episodes** were recorded in Studio with **Start episode** → **Accept** into the dataset `handson_one_cube`, with the task text `pick a cube and place it in the place area`. With `HANDSON_ONE_CUBE=1`, each episode puts a single cube at a random position on the mat, and the PLACE AREA stays fixed. This first set has no deliberate failures. A demonstration took 4.5–5.5 s, and the 50 took about 10 minutes to record. The demonstrator acted as the leader arm (autopilot `leader` mode, read by Studio's MuJoCo Virtual Leader), and `record_helper.py` reset the scene, ran each demonstration and told when to click.
 
 ```bash
@@ -107,8 +105,6 @@ python3 ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/record_helper.py 
 ```
 
 ### M5 result
-
-#### First run: 50 episodes
 
 <p align="center">
   <img src="images/sim-m5-run-model-stage1.webp" alt="The first ACT model in Studio missing a blue cube, then grasping it again and placing it in the PLACE AREA" width="80%">
@@ -124,7 +120,7 @@ ACT was trained on the iGPU (XPU) for 10 epochs (10,940 steps, batch size 8). Of
   <em>Loss of the first run (log scale); the numbers are in <a href="results/m5-stage1-act-loss.csv"><code>results/m5-stage1-act-loss.csv</code></a>.</em>
 </p>
 
-The validation loss fell from 1.64 after the first epoch to 0.139 after the tenth, still edging down at the end. Run in Studio with OpenVINO on the GPU and measured with `eval_policy.py`, the model placed the cube in **13 of 20 trials (65%)**: each trial reset the scene and counted a success if, within 30 s, the cube stayed still in the PLACE AREA for 2 s. Seven successes took one grasp (5.6–6.3 s, about as long as a demonstration); six came after a missed grasp and a new one (9.6–25.8 s). In the failures watched on video, the arm closed beside the cube and carried an empty gripper to the PLACE AREA. The training set had no recoveries; a second set that adds them is covered under [Analysis](#analysis).
+The validation loss fell from 1.64 after the first epoch to 0.139 after the tenth, still edging down at the end. Run in Studio with OpenVINO on the GPU and measured with `eval_policy.py`, the model placed the cube in **13 of 20 trials (65%)**: each trial reset the scene and counted a success if, within 30 s, the cube stayed still in the PLACE AREA for 2 s. Seven successes took one grasp (5.6–6.3 s, about as long as a demonstration); six came after a missed grasp and a new one (9.6–25.8 s). In the failures watched on video, the arm closed beside the cube and carried an empty gripper to the PLACE AREA. The training set had no recoveries; a second set of 50 episodes that adds them, for 100 in all, is covered under [Analysis](#analysis).
 
 ```bash
 cd ~/work/physicalai
@@ -184,3 +180,14 @@ python3 make_grid.py ~/eval-runs/act-onecube50-10ep_70 --cols 5 --tile 240x180 -
 - **A cube left next to or on the edge of the PLACE AREA.** Every episode starts with the cube at least 10 cm from the PLACE AREA's centre (`PLACE_MIN_SEP` in `handson_scene.py`), and the deliberate drops happen during the carry. When the model sets the cube down just short of the PLACE AREA, about 2 cm outside its edge, or on its edge with the cube's centre outside, it faces a state the training set never showed. Short of it, the arm hovers and does not pick the cube up again; on the edge, it goes home as if the cube were placed. Episodes that start near the PLACE AREA, or recoveries from a short placement, would cover it.
 - **A narrow range of start positions.** The cube starts only in an arc in front of the arm, 18–27 cm from its base and within 20° either side (`SPAWN_MIN_R`, `SPAWN_MAX_R` and `SPAWN_ANGLE_HALF_DEG` in `handson_scene.py`), about a 10 × 18 cm patch of the 23 × 33 cm mat, and always upright. The arc was chosen so the scripted demonstrator never fails, not so the model sees many positions. The training cubes should cover the arm's whole reachable range on the mat, as the presenter advised when he asked for picks from many positions.
 - **One way of grasping.** The scripted demonstrator picks every cube the same way: straight down from above, the jaws aligned with the cube's faces, the gripper's centre always 1 cm off the cube's (`jaw_offset` in `pick_place_demo.py`), at the same speed. The model learned only that grasp: when the cube is turned or the arm arrives a few millimetres off, it closes beside the cube or hesitates. A person moving the leader arm, as at the session, grasps a little differently every time, and those small differences show the model how to correct a grasp; a demonstrator would need such variation added (offset, approach, speed) to do the same.
+
+## References
+
+- **Dataset:** all 100 episodes in LeRobot v3.0 format, on Hugging Face at [johyeongseob725/so101-mujoco-scripted-pick-place](https://huggingface.co/datasets/johyeongseob725/so101-mujoco-scripted-pick-place). Episodes 0–49 are the first set ([M4 result](#m4-result)); 50–99 are the second set ([Analysis](#analysis)).
+- **Session:** the Physical AI Studio hands-on session at Intel AI Summit Seoul 2026 and its presenter ([SESSION.md](SESSION.md)), whose advice set how the dataset was built.
+- **ACT:** T. Z. Zhao, V. Kumar, S. Levine, C. Finn, *Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware*, RSS 2023 ([arXiv:2304.13705](https://arxiv.org/abs/2304.13705)).
+- **[Physical AI Studio](https://github.com/open-edge-platform/physical-ai-studio)** and **[physicalai](https://github.com/openvinotoolkit/physicalai)**, with its MuJoCo plugin: recording, training, the runtime and the simulated SO-101.
+- **[SO-101](https://github.com/TheRobotStudio/SO-ARM100):** the open-source arm from TheRobotStudio and Hugging Face.
+- **[LeRobot](https://github.com/huggingface/lerobot):** the dataset format (v3.0).
+- **[MuJoCo](https://github.com/google-deepmind/mujoco):** the physics simulator.
+- **[OpenVINO](https://github.com/openvinotoolkit/openvino):** inference on the iGPU.
