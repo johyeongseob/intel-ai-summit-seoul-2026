@@ -59,31 +59,23 @@ ACT trained on the iGPU (XPU) for 1 epoch on 3 `conveyor_sort` episodes in 6 min
 
 ### M3 result
 
-The scripted demonstrator ([`sim-reproduction/`](sim-reproduction/)) placed the cube on the target disc in **20 of 20 trials (100%)** in drive mode, with no failed grasps, drops, or timeouts. After each success the plugin respawned the cube at a random position, and the plugin's own episode auto-reset (cube resting on the disc for 5 s) judged every success.
-
-| File | Role |
-|---|---|
-| `pick_place_demo.py` | The demonstrator: a phase machine (approach, descend, close, lift, carry, lower, release, rise) that reads the cube and target poses from the simulation and reuses the plugin's SO-101 `ArmIK` |
-| `pick_place_sim.py` | Hooks the demonstrator into the plugin without editing it. The plugin builds the robot in a separate owner process from its exported `class_path`, so the hook is an importable `MuJoCoRobot` subclass |
-| `run_sim.py` | Starts the simulation with the hook; same command line as `physicalai-mujoco` |
-| `eval_drive.py` | Turns on drive mode and reports the success rate from `/health` |
-
-```bash
-cd ~/work/physicalai
-uv run --no-sync python ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/run_sim.py start --scene single_pick_place
-# in a second terminal
-python3 ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction/eval_drive.py --trials 20
-```
-
-### M4 result
-
 <p align="center">
   <img src="images/sim-m3-mat.png" alt="Simulated work mat with a millimetre grid, X and Y axes, and a dashed PLACE AREA" width="60%">
   <br>
   <em>The simulated work mat, with ticks to X 300 and Y 200 mm as on the session mat. The arm stands below the X axis at X = 100 mm, facing +Y.</em>
 </p>
 
-The hands-on scene, `handson_pick_place`, copies the session's table: blue, red, and yellow 2 cm cubes and a square PLACE AREA on a work mat with a millimetre grid. Each episode the demonstrator picks one of the three cubes at random. In drive mode it moved that cube into the PLACE AREA in **20 of 20 trials (100%)**; an episode judge in the scene counted each success and then reset the cubes to random positions.
+The hands-on scene, `handson_pick_place`, copies the session's table: blue, red, and yellow 2 cm cubes and a square PLACE AREA on a work mat with a millimetre grid. Each episode the scripted demonstrator ([`sim-reproduction/`](sim-reproduction/)) picks one of the three cubes at random; in drive mode it moved that cube into the PLACE AREA in **20 of 20 trials (100%)**, with no failed grasps, drops, or timeouts. After each success an episode judge counted it and reset the cubes to random positions.
+
+| File | Role |
+|---|---|
+| `pick_place_demo.py` | The demonstrator: a phase machine (approach, descend, close, lift, carry, lower, release, rise) that reads the cube and target poses from the simulation and reuses the plugin's SO-101 `ArmIK` |
+| `pick_place_sim.py` | Hooks the demonstrator into the plugin without editing it. The plugin builds the robot in a separate owner process from its exported `class_path`, so the hook is an importable `MuJoCoRobot` subclass |
+| `run_sim.py` | Starts the simulation with the hook; same command line as `physicalai-mujoco` |
+| `handson_scene.py` | Registers the hands-on scene (`scenes/handson_pick_place.xml`) with the plugin |
+| `handson_episode.py` | The episode judge: success when a cube rests in the PLACE AREA |
+| `make_mat_texture.py` | Draws the mat texture, `scenes/handson_mat.png` |
+| `eval_drive.py` | Turns on drive mode and reports the success rate from `/health` |
 
 ```bash
 cd ~/work/physicalai
