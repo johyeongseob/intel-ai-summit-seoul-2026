@@ -1,53 +1,51 @@
 # Hands-on: Physical AI Studio — Simulation Reproduction
 
-> **Unofficial.** Personal notes. This is not official Intel documentation; see the [Physical AI Studio repository](https://github.com/open-edge-platform/physical-ai-studio) for that.
+> **Personal notes.** This is not official Intel documentation
 
-I reproduce the Physical AI Studio hands-on session from Intel AI Summit Seoul 2026 in simulation only, without robot hardware, by implementing the cube pick-and-place task myself.
+<p align="center">
+  <img src="images/sim-m5-final-grid.webp" alt="Twenty trials of the 50-episode model at 70 percent in a grid of 5 columns and 4 rows, each labelled success with its time in green or failure in red" width="100%">
+  <br>
+  <em>The final ACT model, <code>act-onecube50-10ep</code>, in 20 trials (real time): 14 of 20 placed the cube in the PLACE AREA. Details under <a href="#final-measurement">Final measurement</a>.</em>
+</p>
 
-Details of the original session (time, room, presenter, table setup) are in [SESSION.md](SESSION.md).
+I reproduce the Physical AI Studio hands-on session from **[Intel AI Summit Seoul 2026](SESSION.md)** in simulation only, without robot hardware, by implementing the cube pick-and-place task myself.
 
 ## Implementation
 
-**Setup:** Galaxy Book6 Pro (Intel Core Ultra X7 358H, Arc B390, NPU, 32 GB), WSL2 Ubuntu 24.04, Physical AI Studio with the MuJoCo plugin. No robot hardware: every episode comes from a scripted demonstrator.
+| Setup | |
+|---|---|
+| Laptop | Galaxy Book6 Pro: Intel Core Ultra X7 358H, Arc B390 iGPU, NPU, 32 GB |
+| OS | WSL2, Ubuntu 24.04.5 LTS |
+| Software | [Physical AI Studio](https://github.com/open-edge-platform/physical-ai-studio) with the [MuJoCo plugin](https://github.com/openvinotoolkit/physicalai/tree/main/packages/physicalai-mujoco-plugin) |
+| Robot | **None**: every episode comes from a scripted demonstrator |
 
 ### Milestones
 
-| # | Milestone | What to do | Done when | Status |
-|---|---|---|---|---|
-| M0 | Environment | Install uv, Node.js 24, git, and ffmpeg in WSL2 Ubuntu 24.04; clone `physical-ai-studio` and `physicalai` | Tool versions confirmed | ✅ |
-| M1 | Simulator check | Install the MuJoCo plugin and start the SO-101 in the `single_pick_place` scene | Cameras near 30 fps and real-time factor near 1.00x in the browser viewer | ✅ |
-| M2 | Studio connection | Run Studio; add the MuJoCo follower, virtual leader, and two IP cameras; record a few `conveyor_sort` episodes, train ACT briefly, and run the model. Check whether the iGPU (XPU) is used for training | The whole GUI workflow runs end to end | ✅ |
-| M3 | Cube demonstrator (drive mode) | Write a pick-and-place demonstrator in `sim-reproduction/` that reuses the plugin's SO-101 IK and hooks in through a launcher, without editing the plugin; test it in drive mode | 90%+ success over 20 trials, with the cube respawned at a random position after each success | ✅ |
-| M4 | Hands-on scene | Build the session's task scene: blue, red, and yellow cubes and a square PLACE AREA on the table; have the demonstrator move one cube per episode; test it in drive mode | 90%+ success over 20 trials in the hands-on scene | ✅ |
-| M5 | Recording | Record the training set in Studio with **Start episode** → **Accept**, as at the session, with the demonstrator as a virtual leader: one cube on the mat per episode, its colour and position random, the PLACE AREA fixed. Start with 50 episodes, as the presenter advised. Include deliberate failures with recovery: **(A) missed grasp**, closing beside the cube and then grasping again; **(B) drop during the carry**, a shallow grasp that slips and a new pick where the cube lands | 50 episodes saved and replayable in a dataset; the three colours about equally often; failure rate, failure kinds, and seed set at launch | ✅ |
-| M6 | Training and run | Train ACT on the M5 dataset on the iGPU (XPU), export to OpenVINO, run the model in Studio, and measure it with the episode judge over 20 trials in the one-cube scene. If the model is not yet reliable, record 50 more episodes (about 100 in all, the presenter's "good dataset") and train again | Success rate measured for each dataset size trained | ✅ |
-| M7 | Write-up | Put code, configs, and results (success-rate table, videos) in `sim-reproduction/` and this README | Reproduction steps and results documented | ⬜ |
+| # | Milestone | What to do | Done when |
+|---|---|---|---|
+| M0 | Environment | Install uv, Node.js 24, git and ffmpeg; clone `physical-ai-studio` and `physicalai` at the commits under Environment | Tools installed |
+| M1 | Simulator check | Install the MuJoCo plugin, set `GALLIUM_DRIVER=d3d12`, and start the SO-101 in the `single_pick_place` scene | Cameras near 30 fps, real-time factor 1.00x |
+| M2 | Studio connection | Run Studio; add the MuJoCo follower, the Virtual Leader and two IP cameras; record a few `conveyor_sort` episodes, train ACT on the iGPU (XPU), and run the model | Record, train and run work end to end |
+| M3 | Demonstrator and scene | Write a scripted pick-and-place (`pick_place_demo.py`) on the plugin's SO-101 IK and hook it in with `run_sim.py` without editing the plugin; build the session's scene (`handson_scene.py`): red, blue and yellow 2 cm cubes and a PLACE AREA on a mat; test the demonstrator in drive mode (`eval_drive.py`) | 90%+ of 20 trials, the cube at a new random position each time |
+| M4 | Recording | Record 50 episodes in Studio with **Start episode** → **Accept**, the demonstrator as the leader arm (`record_helper.py`): one cube per episode (`HANDSON_ONE_CUBE=1`), random colour and position. Deliberate failures (a missed grasp or a drop, then a recovery) are optional (`HANDSON_FAILURE_RATE`) | 50 episodes saved; the three colours about equally often |
+| M5 | Training and run | Train ACT on the iGPU (XPU), export to OpenVINO, run it in Studio, and measure the success rate (`eval_sweep.py`); record 50 more episodes (100 in all) and train again | Success rate measured for 50 and 100 episodes |
 
-The scope is the hands-on session itself: one cube picked and placed in the PLACE AREA per episode, recording with **Start episode** → **Accept**, ACT training, and running the model ([SESSION.md](SESSION.md)). The presenter's advice at the session sets how the dataset is built: start with 50 episodes and train a first model, pick the cube from many positions, record recoveries on purpose, and grow to about 100 episodes.
+The scope is the hands-on session itself: one cube picked and placed in the ""PLACE AREA"" per episode, recording with **Start episode** → **Accept**, ACT training, and running the model ([SESSION.md](SESSION.md)). As at the session, each episode has a single cube on the mat, its colour (red, blue, or yellow) and position random, and the PLACE AREA fixed. Following the presenter's advice, the dataset starts with 50 clean episodes for a first model and grows to 100, the second 50 adding deliberate failures in 16 of them (16% of all 100), each recovered within the same episode.
 
-As at the session, where the presenter put one cube on the table at a time and changed its colour between episodes, each episode has a single cube on the mat: its colour (red, blue, or yellow, about equally often) and its position are random, and the PLACE AREA stays in the same place. ACT reads only the camera images and joints, not the task text. A deliberate failure and its recovery stay inside the same episode; failures go into about 10–20% of episodes, at most one per episode, so most demonstrations stay clean.
+### Environment
 
-### Environment (M0–M2)
+The versions installed on 2026-11-15. The setup script will pin the same versions.
 
-The versions installed and checked in M0–M2, on 2026-11-14 and 15. The setup script will pin the same versions.
-
-| Component | Version | Set up in |
-|---|---|---|
-| OS | WSL2, Ubuntu 24.04.5 LTS | M0 |
-| Python | 3.13.18 (via uv 0.13.8) | M0 |
-| Node.js / npm | v24.22.3 / 11.19.1 | M0 |
-| git / git-lfs | 2.43.0 / 3.4.1 | M0 |
-| ffmpeg | 6.1.1 | M0 |
-| [physical-ai-studio](https://github.com/open-edge-platform/physical-ai-studio) | commit `8f1324161ece2b24f2d38765b6e943ed1961258c` | M0 |
-| [physicalai](https://github.com/openvinotoolkit/physicalai) | commit `0ec06e9f38ac69170f391cf8343d83f7c6081668` | M0 |
-| MuJoCo plugin (from the `physicalai` commit) | plugin 0.5.1.dev27, physicalai 0.4.1.dev7, MuJoCo 3.16.0, OpenVINO 2026.4.1 | M1 |
-| Studio backend (`uv sync --extra xpu --extra sim-e2e`) | physicalai-studio 0.3.0, PyTorch 2.11.0+xpu, MuJoCo plugin 0.5.0 | M2 |
-| Intel GPU compute runtime (`ppa:kobuk-team/intel-graphics`) | libze-intel-gpu1 / intel-opencl-icd 26.40, IGC 2.42.14 | M2 |
-| WSL memory (`%USERPROFILE%\.wslconfig`) | `memory=18GB`, `swap=16GB`, `[experimental] autoMemoryReclaim=dropcache` | M2, M6 |
-
-### M1 result
-
-The SO-101 ran in the `single_pick_place` scene at a real-time factor of 1.00x with 50 Hz control. Mesa in WSL renders on the CPU (llvmpipe) by default; with `export GALLIUM_DRIVER=d3d12` in `~/.bashrc`, MuJoCo renders on the Arc B390 (D3D12, OpenGL 4.6), and the two cameras reach 26.8 fps on AC power (about 22 fps on battery), above Studio's 24 fps floor. If the browser viewer at `http://127.0.0.1:9090` stays blank on Windows, an ad blocker that filters localhost traffic (AdGuard's "Filter localhost" option) can be the cause.
+| Component | Version |
+|---|---|
+| Node.js / npm | v24.22.3 / 11.19.1 |
+| [physical-ai-studio](https://github.com/open-edge-platform/physical-ai-studio) | commit `8f1324161ece2b24f2d38765b6e943ed1961258c` |
+| [physicalai](https://github.com/openvinotoolkit/physicalai) | commit `0ec06e9f38ac69170f391cf8343d83f7c6081668` |
+| MuJoCo plugin (from the `physicalai` commit) | plugin 0.5.1.dev27, MuJoCo 3.16.0 |
+| MuJoCo rendering (`~/.bashrc`) | `export GALLIUM_DRIVER=d3d12`: the Arc B390 through D3D12 (OpenGL 4.6); without it Mesa in WSL renders on the CPU (llvmpipe) |
+| Studio backend (`uv sync --extra xpu --extra sim-e2e`) | physicalai-studio 0.3.0, PyTorch 2.11.0+xpu, MuJoCo plugin 0.5.0 |
+| Intel GPU compute runtime (`ppa:kobuk-team/intel-graphics`) | libze-intel-gpu1 / intel-opencl-icd 26.40, IGC 2.42.14 |
+| WSL memory (`%USERPROFILE%\.wslconfig`) | `memory=18GB`, `swap=16GB`, `[experimental] autoMemoryReclaim=dropcache` |
 
 ### M2 result
 
