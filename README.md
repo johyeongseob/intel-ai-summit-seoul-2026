@@ -39,4 +39,4 @@ This repository reviews the sessions I attended at **Intel AI Summit Seoul 2026*
 
 | # | Time | Session | Speaker | Review |
 |---|---|---|---|---|
-| H | 15:20 – 16:40 | Physical AI Studio Hands-on | Jeevan Thakare (Intel) | [hands-on/SESSION.md](hands-on/SESSION.md) |
+| H | 15:20 – 16:40 | Physical AI Studio Hands-on | Intel | [hands-on/SESSION.md](hands-on/SESSION.md) |

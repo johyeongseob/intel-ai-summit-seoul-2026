@@ -15,7 +15,6 @@ What we did in the original hands-on session at the summit. My own simulation re
 | Title | Intel Robotics: Physical AI Studio Hands-on |
 | Date / time | 2026-11-12, 15:20 – 16:40 |
 | Room | COEX 1F, Grand Ballroom 101 |
-| Presenter | Jeevan Thakare (Intel) |
 | Format | Presenter-led, step by step |
 | Support staff | Four staff helped at the tables: three English-speaking and one Korean-speaking |
 
