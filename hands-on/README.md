@@ -1,6 +1,6 @@
 # Hands-on: Physical AI Studio — Simulation Reproduction
 
-> **Personal notes.** This is not official Intel documentation
+> **Personal notes.** This is not official Intel documentation.
 
 <p align="center">
   <img src="images/sim-m5-final-grid.webp" alt="Twenty trials of the 50-episode model at 70 percent in a grid of 5 columns and 4 rows, each labelled success with its time in green or failure in red" width="100%">
@@ -26,7 +26,7 @@ I reproduce the **[Physical AI Studio hands-on session](SESSION.md)** from **Int
 | M0 | Environment | Install uv, Node.js 24, git and ffmpeg; clone `physical-ai-studio` and `physicalai` at the commits under Environment | Tools installed |
 | M1 | Simulator check | Install the MuJoCo plugin, set `GALLIUM_DRIVER=d3d12`, and start the SO-101 in the `single_pick_place` scene | Cameras near 30 fps, real-time factor 1.00x |
 | M2 | Studio connection | Run Studio; add the MuJoCo follower, the Virtual Leader and two IP cameras; record a few `conveyor_sort` episodes, train ACT on the iGPU (XPU), and run the model | Record, train and run work end to end |
-| M3 | Demonstrator and scene | Write a scripted pick-and-place (`pick_place_demo.py`) on the plugin's SO-101 IK and hook it in with `run_sim.py` without editing the plugin; build the session's scene (`handson_scene.py`): red, blue and yellow 2 cm cubes and a PLACE AREA on a mat; test the demonstrator in drive mode (`eval_drive.py`) | 90%+ of 20 trials, the cube at a new random position each time |
+| M3 | Demonstrator and scene | Write a scripted pick-and-place (`pick_place_demo.py`) on the plugin's SO-101 IK and hook it in with `run_sim.py` without editing the plugin; build the session's scene (`handson_scene.py`): red, blue, and yellow 2 cm cubes and a PLACE AREA on a mat; test the demonstrator in drive mode (`eval_drive.py`) | 90%+ of 20 trials, the cube at a new random position each time |
 | M4 | Recording | Record 50 episodes in Studio with **Start episode** → **Accept**, the demonstrator as the leader arm (`record_helper.py`): one cube per episode (`HANDSON_ONE_CUBE=1`), random colour and position. Deliberate failures (a missed grasp or a drop, then a recovery) are optional (`HANDSON_FAILURE_RATE`) | 50 episodes saved; the three colours about equally often |
 | M5 | Training and run | Train ACT on the iGPU (XPU), export to OpenVINO, run it in Studio, and measure the success rate (`eval_sweep.py`); record 50 more episodes (100 in all) and train again | Success rate measured for 50 and 100 episodes |
 
@@ -34,7 +34,7 @@ The scope is the hands-on session itself: one cube picked and placed in the ""PL
 
 ### Environment
 
-The versions installed on 2026-11-15. The setup script will pin the same versions.
+The versions installed on 2026-11-15.
 
 | Component | Version |
 |---|---|
@@ -65,7 +65,7 @@ ACT trained on the iGPU (XPU) for 1 epoch on 3 `conveyor_sort` episodes in 6 min
   <em>The simulated work mat, with ticks to X 300 and Y 200 mm as on the session mat. The arm stands below the X axis at X = 100 mm, facing +Y.</em>
 </p>
 
-The hands-on scene, `handson_pick_place`, copies the session's table: blue, red, and yellow 2 cm cubes and a square PLACE AREA on a work mat with a millimetre grid. Each episode the scripted demonstrator ([`sim-reproduction/`](sim-reproduction/)) picks one of the three cubes at random; in drive mode it moved that cube into the PLACE AREA in **20 of 20 trials (100%)**, with no failed grasps, drops, or timeouts. After each success an episode judge counted it and reset the cubes to random positions.
+The hands-on scene, `handson_pick_place`, copies the session's table: red, blue, and yellow 2 cm cubes and a square PLACE AREA on a work mat with a millimetre grid. Each episode the scripted demonstrator ([`sim-reproduction/`](sim-reproduction/)) picks one of the three cubes at random; in drive mode it moved that cube into the PLACE AREA in **20 of 20 trials (100%)**, with no failed grasps, drops, or timeouts. After each success an episode judge counted it and reset the cubes to random positions.
 
 | File | Role |
 |---|---|
@@ -145,7 +145,7 @@ ACT predicts 100 actions at a time, and **Request the next chunk at** sets how m
   <em>Success rate at each setting, 10 trials per point; the numbers are in <a href="results/m5-chunk-sweep.csv"><code>results/m5-chunk-sweep.csv</code></a>.</em>
 </p>
 
-The 50-episode model did better at every setting: it succeeded in 6–10 of 10 trials, the 100-episode model in 0–4. Neither curve is a clean trade-off. The 50-episode model did best at 70% (10 of 10), where it looks at the cameras about every second and corrects the grasp most often.
+The 50-episode model did better at every setting: it succeeded in 6–10 of 10 trials, the 100-episode model in 0–4. Neither curve is a clean trade-off. The 50-episode model did best at 70% (10 of 10), where it looks at the cameras about every second, which likely lets it correct the grasp more often.
 
 ```bash
 cd ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction
@@ -162,7 +162,7 @@ cd ~/intel-ai-summit-seoul-2026/hands-on/sim-reproduction
   <em>All 20 trials of <code>act-onecube50-10ep</code> at 70% (overview camera, real time): green, a success and its time; red, a failure. A tile that ends early holds its last frame.</em>
 </p>
 
-The best pair in the sweep, the 50-episode model at 70%, was measured again over 20 trials with the same script: it placed the cube in **14 of 20 (70%)**, and with the sweep's 10 of 10, in **24 of 30 (80%)**. The successes took 5.3–26.7 s, the slower ones after a missed grasp and a new one. In most failures the arm pushed the cube to the right edge of the mat or off it, where no training episode had placed one (see [Limitations](#limitations)). The arm shakes where a new chunk takes over about every second, but it corrects the grasp each time and closes on the cube accurately.
+The best pair in the sweep, the 50-episode model at 70%, was measured again over 20 trials with the same script: it placed the cube in **14 of 20 (70%)**, and with the sweep's 10 of 10, in **24 of 30 (80%)**. The successes took 5.3–26.7 s, the slower ones after a missed grasp and a new one. In most failures the arm pushed the cube to the right edge of the mat or off it, where no training episode had placed one (see [Limitations](#limitations)). The arm shakes where a new chunk takes over about every second, but in most trials it corrects the grasp and closes on the cube accurately.
 
 ```bash
 ~/work/physical-ai-studio/application/backend/.venv/bin/python eval_sweep.py \
@@ -178,7 +178,7 @@ python3 make_grid.py ~/eval-runs/act-onecube50-10ep_70 --cols 5 --tile 240x180 -
 ### Limitations
 
 - **A cube left next to or on the edge of the PLACE AREA.** Every episode starts with the cube at least 10 cm from the PLACE AREA's centre (`PLACE_MIN_SEP` in `handson_scene.py`), and the deliberate drops happen during the carry. When the model sets the cube down just short of the PLACE AREA, about 2 cm outside its edge, or on its edge with the cube's centre outside, it faces a state the training set never showed. Short of it, the arm hovers and does not pick the cube up again; on the edge, it goes home as if the cube were placed. Episodes that start near the PLACE AREA, or recoveries from a short placement, would cover it.
-- **A narrow range of start positions.** The cube starts only in an arc in front of the arm, 18–27 cm from its base and within 20° either side (`SPAWN_MIN_R`, `SPAWN_MAX_R` and `SPAWN_ANGLE_HALF_DEG` in `handson_scene.py`), about a 10 × 18 cm patch of the 23 × 33 cm mat, and always upright. The arc was chosen so the scripted demonstrator never fails, not so the model sees many positions. The training cubes should cover the arm's whole reachable range on the mat, as the presenter advised when he asked for picks from many positions.
+- **A narrow range of start positions.** The cube starts only in an arc in front of the arm, 18–27 cm from its base and within 20° either side (`SPAWN_MIN_R`, `SPAWN_MAX_R` and `SPAWN_ANGLE_HALF_DEG` in `handson_scene.py`), about a 10 × 18 cm patch of the 23 × 33 cm mat, and always upright. The arc was chosen so the scripted demonstrator never fails, not so the model sees many positions. The training cubes should cover the arm's whole reachable range on the mat, as the presenter advised, asking for picks from many positions.
 - **One way of grasping.** The scripted demonstrator picks every cube the same way: straight down from above, the jaws aligned with the cube's faces, the gripper's centre always 1 cm off the cube's (`jaw_offset` in `pick_place_demo.py`), at the same speed. The model learned only that grasp: when the cube is turned or the arm arrives a few millimetres off, it closes beside the cube or hesitates. A person moving the leader arm, as at the session, grasps a little differently every time, and those small differences show the model how to correct a grasp; a demonstrator would need such variation added (offset, approach, speed) to do the same.
 
 ## References

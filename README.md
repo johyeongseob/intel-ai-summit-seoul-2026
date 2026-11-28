@@ -1,8 +1,8 @@
-# Intel AI Summit Seoul 2026 — Review
+# Intel AI Summit Seoul 2026: Session Notes and a Hands-on Reproduction
 
 > **Unofficial.** These are personal notes from attending the event. This repository is not affiliated with Intel or the event organizers, and the content reflects my own understanding of the talks.
 
-This repository reviews the sessions I attended at **Intel AI Summit Seoul 2026** (COEX, Seoul, November 12, 2026) and reproduces the **Physical AI Studio hands-on session** (SO-101 + ACT) **in simulation only, without any robot hardware**.
+This repository holds my notes from the sessions I attended at **Intel AI Summit Seoul 2026** (COEX, Seoul, November 12, 2026), published as [slides](https://johyeongseob.github.io/intel-ai-summit-seoul-2026/), and a reproduction of the **Physical AI Studio hands-on session** (SO-101 + ACT) **[in simulation only, without any robot hardware](hands-on/)**.
 
 ## Event overview
 
@@ -43,6 +43,6 @@ This repository reviews the sessions I attended at **Intel AI Summit Seoul 2026*
 
 ### Hands-on — Grand Ballroom 101 (1F)
 
-| # | Time | Session | Speaker | Review |
-|---|---|---|---|---|
-| H | 15:20 – 16:40 | Physical AI Studio Hands-on | Intel | [hands-on/SESSION.md](hands-on/SESSION.md) |
+| # | Time | Session | Speaker | Notes | Reproduction |
+|---|---|---|---|---|---|
+| H | 15:20 – 16:40 | Physical AI Studio Hands-on | Intel | [hands-on/SESSION.md](hands-on/SESSION.md) | [hands-on/README.md](hands-on/README.md) |
