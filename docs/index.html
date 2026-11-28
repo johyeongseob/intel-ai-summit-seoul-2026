@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intel AI Summit Seoul 2026 · Session Notes</title>
+<meta name="description" content="Unofficial personal session notes from Intel AI Summit Seoul 2026 (Nov 12, 2026, COEX). Not affiliated with or endorsed by Intel.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --slide:#ffffff; --ink:#0f1b2d; --muted:#5b6678;
+    --accent:#0068b5; --accent-2:#00a3f6; --soft:#e8f2fb; --line:#d9e1ec;
+  }
+  :root{color-scheme:light}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px}
+  .deck{position:relative;width:min(1400px, calc(100vw - 32px), calc((100vh - 96px) * 16 / 9));aspect-ratio:16/9}
+  .deck .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .35s ease,transform .35s ease,visibility .35s}
+  .deck .slide.active{opacity:1;visibility:visible;transform:none}
+  .deck .slide.prev{transform:translateX(-24px)}
+  .nav{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted)}
+  .nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(15,27,45,.08)}
+  .nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.deck .slide{transition:none}}
+  .nav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .dots{display:flex;gap:8px}
+  .dots span{width:8px;height:8px;border-radius:50%;background:#c3ccd9;cursor:pointer;transition:all .25s}
+  .dots span.on{background:var(--accent);width:22px;border-radius:4px}
+  .hint{font-size:12px;color:#8a94a6}
+
+  .slide{width:100%;aspect-ratio:16/9;background:var(--slide);border-radius:14px;box-shadow:0 8px 30px rgba(15,27,45,.10);container-type:inline-size;overflow:hidden;display:flex;flex-direction:column;padding:3.6cqw 4.6cqw 2.8cqw}
+  .slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.6cqw;background:linear-gradient(var(--accent),var(--accent-2))}
+  .eyebrow{font-size:1.1cqw;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:3.3cqw;font-weight:800;line-height:1.1;margin-top:.7cqw;letter-spacing:-.015em}
+  h1 span{color:var(--accent)}
+  .lead{font-size:1.45cqw;line-height:1.5;color:#3a4557;margin-top:1cqw;max-width:88%}
+  .lead b{color:var(--ink)}
+  .body{flex:1;display:grid;gap:1.4cqw;margin-top:1.8cqw;min-height:0}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .split{grid-template-columns:1fr 1fr}
+
+  .card{background:var(--soft);border-radius:1cqw;padding:1.7cqw 1.7cqw;display:flex;flex-direction:column;gap:.8cqw}
+  .card.white{background:#fff;border:1px solid var(--line)}
+  .label{font-size:1cqw;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+  .kw{font-size:2.9cqw;font-weight:900;line-height:1.02;letter-spacing:-.02em;color:var(--ink)}
+  .kw.blue{color:var(--accent)}
+  .kw.md{font-size:2.3cqw}
+  .desc{font-size:1.28cqw;line-height:1.5;color:#2b3648}
+  .desc b{color:var(--accent);font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:.5cqw;margin-top:auto}
+  .chip{font-size:1.1cqw;font-weight:600;padding:.35cqw .9cqw;border-radius:99px;background:#fff;color:#2b3648;border:1px solid var(--line)}
+  .card.white .chip{background:var(--soft);border-color:transparent}
+  .chip b{color:var(--accent);font-weight:800}
+  .card ul{padding-left:1.2cqw;display:flex;flex-direction:column;gap:.55cqw}
+  .card li{font-size:1.28cqw;line-height:1.45;color:#2b3648}
+  .card li b{color:var(--ink);font-weight:800}
+  .card li b.blue{color:var(--accent)}
+
+  .ages{display:flex;gap:.8cqw;align-items:center;margin-top:1.3cqw;flex-wrap:wrap}
+  .ages .age{font-size:1.35cqw;font-weight:700;padding:.5cqw 1.2cqw;border-radius:99px;background:#f1f4f8;color:var(--muted)}
+  .ages .age small{font-weight:500;font-size:1cqw;margin-left:.4cqw}
+  .ages .age.now{font-size:1.75cqw;font-weight:800;background:var(--accent);color:#fff;padding:.6cqw 1.5cqw}
+  .ages .arrow{color:var(--muted);font-size:1.5cqw}
+
+  .closing{background:var(--ink);color:#fff;border-radius:1cqw;padding:1.2cqw 2cqw;margin-top:1.2cqw;font-size:1.45cqw;line-height:1.45}
+  .closing b{color:var(--accent-2);font-weight:800;font-size:1.7cqw}
+
+  .big .card{padding:2.2cqw 2cqw;gap:1.2cqw}
+  .big .kw{font-size:3.4cqw}
+  .big .kw.md{font-size:2.9cqw}
+  .big .desc{font-size:1.62cqw;line-height:1.5}
+  .lang{display:inline-block;margin-left:.8cqw;padding:.2cqw .7cqw;border-radius:99px;background:#f1f4f8;color:var(--muted);font-size:.9cqw;letter-spacing:.04em;text-transform:none;font-weight:600}
+  .big.g3 .kw.md{font-size:2.9cqw}
+  .big.g3 .kw{font-size:3.6cqw}
+  .big.g3 .desc{font-size:1.95cqw}
+  .big.g3 .card{padding-top:3cqw}
+  .split .card li{font-size:1.4cqw}
+  .split .desc{font-size:1.4cqw}
+  .cover{background:linear-gradient(135deg,#ffffff 0%,#ffffff 55%,var(--soft) 100%)}
+  .cover-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3cqw}
+  .cover-title{font-size:7.2cqw;font-weight:900;line-height:.98;letter-spacing:-.03em;color:var(--ink)}
+  .cover-title span{color:var(--accent)}
+  .cover-sub{font-size:2cqw;font-weight:600;line-height:1.35;color:#2b3648;max-width:70%;text-wrap:balance}
+  .cover-meta{display:flex;flex-direction:column;gap:.5cqw;border-left:.35cqw solid var(--accent);padding-left:1.6cqw}
+  .cover-name{font-size:2.2cqw;font-weight:800;color:var(--ink)}
+  .cover-role{font-size:1.5cqw;color:var(--muted)}
+  .cover-lang{align-self:flex-start;margin-top:.6cqw;font-size:1.1cqw;font-weight:600;padding:.3cqw .9cqw;border-radius:99px;background:#f1f4f8;color:var(--muted)}
+  .cover-info{display:grid;grid-template-columns:auto 1fr;column-gap:1.6cqw;row-gap:.7cqw;align-items:baseline}
+  .cover-info dt{font-size:1.05cqw;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .cover-info dd{font-size:1.6cqw;color:var(--ink);font-weight:600}
+  .cover-info dd small{display:block;font-size:1.25cqw;font-weight:400;color:var(--muted);margin-top:.2cqw}
+  .kcover{flex:1;display:grid;grid-template-columns:1fr 1.35fr;gap:4cqw;align-items:center;min-height:0}
+  .kleft{display:flex;flex-direction:column;gap:3cqw}
+  .agenda{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+  .agenda .row{display:grid;grid-template-columns:8.6cqw 1fr;gap:1.2cqw;padding:1cqw .8cqw;border-bottom:1px solid var(--line);align-items:baseline}
+  .agenda .t{font-size:1.1cqw;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .agenda .s{font-size:1.2cqw;font-weight:700;color:var(--ink);line-height:1.3}
+  .agenda .s small{font-weight:400;color:var(--muted);font-size:1.05cqw;margin-left:.5cqw}
+  .agenda .tag{font-size:.85cqw;font-weight:700;color:#fff;background:var(--accent);border-radius:99px;padding:.12cqw .6cqw;margin-left:.6cqw;vertical-align:middle;letter-spacing:.04em}
+  .split ~ .g3 .card{padding:2.2cqw 2cqw;gap:1.2cqw}
+  .split ~ .g3 .kw.md{font-size:3cqw}
+  .split ~ .g3 .desc{font-size:1.8cqw}
+  .row-label{font-size:1.1cqw;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-top:1.6cqw}
+  .compact{flex:1;margin-top:.8cqw}
+  .compact .card{padding:1.4cqw 1.6cqw;gap:.6cqw}
+  .compact .kw.md{font-size:2.6cqw}
+  .compact .desc{font-size:1.5cqw;line-height:1.45}
+  .two{grid-template-columns:1fr 1fr}
+  .two .card{padding:2cqw 2cqw;gap:1cqw}
+  .two .card li{font-size:1.7cqw;line-height:1.5}
+  .two .desc{font-size:1.75cqw}
+  .two .kw.md{font-size:2.8cqw}
+  .two .card ul{gap:1.1cqw}
+  .engines{display:grid;grid-template-columns:auto 1fr;gap:1cqw 1.6cqw;font-size:1.75cqw;align-items:baseline;padding:1.4cqw 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .engines b{color:var(--accent);font-weight:800;font-size:1.9cqw}
+  .note{font-size:1.55cqw;color:var(--muted);margin-top:auto}
+  .note b{color:var(--ink)}
+  .flow{margin-top:.8cqw}
+  .flow .card{gap:.7cqw;padding:1.5cqw 1.6cqw}
+  .flow .kw.md{font-size:2.5cqw}
+  .flow .desc{font-size:1.7cqw}
+  .roadmap{display:flex;align-items:center;gap:1cqw;margin-top:1cqw;flex-wrap:wrap}
+  .roadmap .r{font-size:2.2cqw;font-weight:800;padding:.6cqw 1.6cqw;border-radius:99px;background:var(--soft);color:var(--ink)}
+  .roadmap .arrow{font-size:1.6cqw;color:var(--muted)}
+  .roadmap .rn{font-size:1.5cqw;color:var(--muted);margin-left:1cqw}
+  .oe{margin-top:1cqw}
+  .oe .card{padding:2cqw 1.9cqw;gap:1cqw}
+  .oe .kw.md{font-size:2.6cqw}
+  .oe .desc{font-size:2cqw}
+  .needs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.2cqw;counter-reset:n}
+  .needs li{counter-increment:n;display:grid;grid-template-columns:3.2cqw 1fr;column-gap:1cqw;align-items:baseline}
+  .needs li::before{content:counter(n);grid-row:span 2;font-size:2.4cqw;font-weight:900;color:var(--accent)}
+  .needs b{font-size:2.6cqw;font-weight:900;color:var(--ink)}
+  .needs span{font-size:1.8cqw;color:#2b3648;grid-column:2}
+  .summit .cover-title{font-size:8cqw}
+  .credit{border-top:1px solid var(--line);padding-top:1.4cqw;margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:2cqw;row-gap:1cqw;max-width:88%}
+  .credit dt{font-size:1cqw;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:.25cqw}
+  .credit dd{margin:0;font-size:1.25cqw;line-height:1.5;color:var(--muted)}
+  .credit dd b{color:var(--ink);font-weight:700}
+  .credit .ko{display:block;font-size:1.15cqw}
+  .needs.tight{gap:1.3cqw}
+  .needs.tight b{font-size:2.2cqw}
+  .needs.tight span{font-size:1.55cqw}
+  .mixn b{color:var(--accent)}
+  .mixn b em{font-style:normal;font-size:.95cqw;font-weight:700;color:#fff;background:var(--accent);border-radius:99px;padding:.15cqw .6cqw;margin-left:.6cqw;vertical-align:middle;letter-spacing:.04em}
+  .mix{display:flex;flex-direction:column;gap:1.1cqw;padding:.4cqw 0 1cqw;border-bottom:1px solid var(--line)}
+  .mix .m{display:flex;flex-direction:column;gap:.2cqw}
+  .mix b{font-size:1.9cqw;font-weight:800;color:var(--accent)}
+  .mix b em{font-style:normal;font-size:.95cqw;font-weight:700;color:#fff;background:var(--accent);border-radius:99px;padding:.15cqw .6cqw;margin-left:.6cqw;vertical-align:middle;letter-spacing:.04em}
+  .mix span{font-size:1.5cqw;line-height:1.45;color:#2b3648}
+  .stats{display:flex;flex-direction:column;gap:2cqw;padding:1cqw 0 1.6cqw;border-bottom:1px solid var(--line)}
+  .st{display:grid;grid-template-columns:12cqw 1fr;gap:1.4cqw;align-items:baseline}
+  .st b{font-size:3.6cqw;font-weight:900;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .st span{font-size:1.65cqw;line-height:1.45;color:#2b3648}
+  .g5{grid-template-columns:repeat(5,1fr);gap:1.2cqw;margin-top:.8cqw}
+  .g5 .card{padding:2cqw 1.6cqw;gap:1.2cqw}
+  .g5 .n5{font-size:3.4cqw;font-weight:900;color:var(--accent);line-height:1}
+  .g5 .kw.md{font-size:2cqw}
+  .g5 .desc{font-size:1.55cqw}
+  .tri{margin-top:1.4cqw}
+  .tri .card{padding:2.2cqw 2cqw;gap:1.1cqw}
+  .tri .kw.md{font-size:3.3cqw}
+  .tri .desc{font-size:2.05cqw;line-height:1.5}
+  .racks{display:flex;align-items:center;gap:.8cqw;flex-wrap:wrap;padding:.6cqw 0 1cqw;border-bottom:1px solid var(--line)}
+  .rk{font-size:1.4cqw;font-weight:700;padding:.7cqw 1.1cqw;border-radius:.6cqw;background:var(--soft);color:var(--ink)}
+  .rk.mem{background:var(--accent);color:#fff;display:flex;flex-direction:column;line-height:1.2}
+  .rk.mem small{font-size:1cqw;font-weight:500;opacity:.85}
+  .racks .ar{font-size:2cqw;color:var(--accent);font-weight:900}
+  .lunch{flex:1;display:grid;grid-template-columns:1fr 1.15fr;gap:3cqw;min-height:0;align-items:center}
+  .lunch-text{display:flex;flex-direction:column;gap:1.4cqw;min-width:0}
+  .lunch-text h1{font-size:3.8cqw;margin:0}
+  .lunch-text .lead{max-width:none;margin:0}
+  .menu{background:var(--soft);border-radius:1cqw;padding:1.4cqw 1.6cqw;display:flex;flex-direction:column;gap:.6cqw}
+  .menu ul{margin:0;padding-left:1.2cqw;display:flex;flex-direction:column;gap:.35cqw}
+  .menu li{font-size:1.3cqw;line-height:1.45;color:#2b3648}
+  .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2cqw;min-width:0}
+  .photos img{width:100%;max-width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:.8cqw;display:block;background:var(--soft)}
+  .tcover{grid-template-columns:1fr 1.35fr;align-items:center;margin-top:1.4cqw}
+  .tcover .kleft{gap:2cqw}
+  .tstack{display:flex;flex-direction:column;gap:1.1cqw}
+  .trk{position:relative;border:1px solid var(--line);border-radius:1cqw;padding:1.1cqw 1.6cqw;display:flex;flex-direction:column;gap:.2cqw;background:#fff;color:var(--muted)}
+  .trk .tn{font-size:.95cqw;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .trk .tt{font-size:1.6cqw;font-weight:800;line-height:1.2;color:#8a94a6}
+  .trk .tr{font-size:1.1cqw}
+  .trk.sel{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .trk.sel .tn{color:var(--accent)}
+  .trk.sel .tt{color:var(--ink)}
+  .trk.sel .tr{color:#2b3648}
+  .trk .badge{position:absolute;top:1cqw;right:1.2cqw;background:var(--accent);color:#fff;font-size:1cqw;font-weight:700;padding:.3cqw .9cqw;border-radius:99px;letter-spacing:.03em}
+  .tright{display:flex;flex-direction:column;gap:1cqw;min-width:0}
+  .tagenda .row{padding:1.4cqw .9cqw;grid-template-columns:9.4cqw 1fr}
+  .tagenda .s{font-size:1.5cqw;line-height:1.35}
+  .tagenda .s small{display:block;margin:.5cqw 0 0;font-size:1.15cqw}
+  .agenda a.row{text-decoration:none;color:inherit;grid-template-columns:8.6cqw 1fr auto;cursor:pointer;transition:background .15s}
+  .agenda a.row .t{color:var(--accent)}
+  .agenda a.row .go{font-size:1.3cqw;color:var(--accent);font-weight:700;opacity:.45;transition:opacity .15s,transform .15s}
+  .agenda a.row:hover,.agenda a.row:focus-visible{background:var(--soft);outline:none}
+  .agenda a.row:hover .go,.agenda a.row:focus-visible .go{opacity:1;transform:translateX(.3cqw)}
+  .agenda a.row .s{font-size:1.15cqw;line-height:1.35}
+  .agenda a.row .s small{display:block;margin:.3cqw 0 0;font-size:.98cqw}
+  .agenda a.row .kr{display:inline-block;margin-top:.35cqw;font-style:normal;font-size:.85cqw;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:.1cqw .6cqw}
+  .agenda a.row{padding:.8cqw .8cqw}
+  .tagenda a.row{grid-template-columns:9.4cqw 1fr auto;padding:1.4cqw .9cqw}
+  .tagenda a.row .s{font-size:1.5cqw}
+  .tagenda a.row .s small{margin:.5cqw 0 0;font-size:1.15cqw}
+  .layers{display:flex;flex-direction:column;gap:.8cqw;margin-top:1cqw}
+  .lyr{display:grid;grid-template-columns:20cqw 1fr 22cqw;gap:2cqw;align-items:center;background:var(--soft);border-radius:1cqw;padding:1.3cqw 2cqw}
+  .layers{flex:1;min-height:0}
+  .lyr{flex:1}
+  .lyr.top{background:#dceaf8;box-shadow:inset .45cqw 0 0 var(--accent)}
+  .lyr .lh{display:flex;flex-direction:column;gap:.3cqw}
+  .lyr .kw.md{font-size:2.6cqw}
+  .lyr .desc{font-size:1.75cqw;margin:0}
+  .lyr .ex{font-size:1.4cqw;color:var(--muted);margin:0;border-left:2px solid var(--line);padding-left:1.4cqw}
+  .needs span b.ini{font-size:inherit;font-weight:800;color:var(--accent)}
+  .needs.dense{gap:.9cqw}
+  .needs.dense b{font-size:2cqw}
+  .needs.dense span{font-size:1.55cqw}
+  .tstack.four{gap:.8cqw}
+  .tstack.four .trk{padding:.85cqw 1.6cqw}
+  .tagenda .s small.gh{color:var(--accent);font-weight:600}
+  .mybox{display:flex;flex-direction:column;gap:.35cqw;margin-top:1.2cqw;padding:1.3cqw 1.6cqw;border:1.5px dashed var(--accent);border-radius:1cqw;text-decoration:none;color:inherit;transition:background .15s}
+  .mybox:hover,.mybox:focus-visible{background:var(--soft);outline:none}
+  .mybox .mt{font-size:1.5cqw;font-weight:800;color:var(--ink)}
+  .mybox .mt span{color:var(--accent);font-size:1.2cqw;margin-left:.3cqw}
+  .mybox .md{font-size:1.15cqw;color:var(--muted)}
+  .mybox .gh{font-size:1.15cqw;font-weight:600;color:var(--accent)}
+  .closing-cover .cover-main{gap:2.2cqw}
+  .closing-cover .cover-title{font-size:6.4cqw}
+  .closing-cover .banner{width:100%;max-width:100%;aspect-ratio:1800/547;object-fit:cover;border-radius:1cqw;display:block}
+  .credit dd a{color:var(--accent);font-weight:600;text-decoration:none}
+  .credit dd a:hover{text-decoration:underline}
+  .split2{display:grid;grid-template-columns:1.15fr 1fr;gap:4cqw;align-items:center;justify-content:stretch}
+  .split2 .sleft{display:flex;flex-direction:column;gap:3cqw;min-width:0}
+  .summit .split2 .cover-title{font-size:6.4cqw}
+  .dayplan{display:flex;flex-direction:column;gap:1cqw;min-width:0}
+  .dagenda .row{grid-template-columns:9cqw 1fr;padding:.75cqw .8cqw}
+  .dagenda a.row{grid-template-columns:9cqw 1fr auto;padding:.75cqw .8cqw}
+  .dagenda .row .t{font-size:1.1cqw}
+  .dagenda .row .s,.dagenda a.row .s{font-size:1.25cqw;font-weight:700}
+  .dagenda .row div.row .s{color:var(--muted)}
+  .dagenda div.row .s,.dagenda div.row .t{color:var(--muted);font-weight:500}
+  .dagenda a.row .s small{font-weight:400}
+  .sess{font-size:3.4cqw;font-weight:900;line-height:1.05;letter-spacing:-.02em;color:var(--accent)}
+  .sess::after{content:"";display:block;width:4cqw;height:.32cqw;border-radius:99px;background:var(--accent);margin-top:.5cqw}
+  .sess + h1{font-size:2.3cqw;margin-top:.6cqw;font-weight:800}
+  .kr-tag{display:inline-block;vertical-align:middle;margin-left:1.2cqw;font-size:1.05cqw;font-weight:700;letter-spacing:.02em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:.3cqw .9cqw;background:#fff}
+  .agenda .row.grp{border-top:2px solid #9dbbe3;margin-top:-1px}
+  .footer{display:flex;justify-content:space-between;font-size:1cqw;color:var(--muted);margin-top:1.4cqw;border-top:1px solid var(--line);padding-top:.9cqw}
+
+  @media print{
+    html,body{height:auto;overflow:visible}
+    body{background:#fff;padding:0;gap:0;display:block}
+    .nav,.hint{display:none}
+    .deck{width:100%;aspect-ratio:auto}
+    .deck .slide{position:relative;opacity:1;visibility:visible;transform:none;transition:none}
+    .slide{box-shadow:none;border-radius:0;page-break-after:always;break-after:page}
+    @page{size:16in 9in;margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- COVER: SUMMIT -->
+<section class="slide cover summit">
+  <div class="eyebrow">Session Notes</div>
+  <div class="cover-main split2">
+    <div class="sleft">
+      <div class="cover-title">Intel AI Summit<br><span>Seoul 2026</span></div>
+      <dl class="cover-info">
+        <dt>Date</dt><dd>Thu, Nov 12, 2026</dd>
+        <dt>Venue</dt><dd>COEX, Seoul, South Korea</dd>
+      </dl>
+    </div>
+    <div class="dayplan">
+      <div class="label">The day at a glance</div>
+      <div class="agenda dagenda">
+        <div class="row"><span class="t">09:00 – 10:00</span><span class="s">Registration &amp; Exhibition</span></div>
+        <a class="row" href="#keynotes" data-target="keynotes"><span class="t">10:00 – 12:00</span><span class="s">General Keynotes<small>The present and future of AI and Intel's vision</small></span><span class="go" aria-hidden="true">→</span></a>
+        <a class="row" href="#lunch" data-target="lunch"><span class="t">12:00 – 13:10</span><span class="s">Lunch Break &amp; Exhibition<small>30+ AI technology booths</small></span><span class="go" aria-hidden="true">→</span></a>
+        <a class="row" href="#tracks" data-target="tracks"><span class="t">13:10 – 14:50</span><span class="s">Track Sessions<small>Attended Track 2 · Physical AI &amp; Ecosystem</small></span><span class="go" aria-hidden="true">→</span></a>
+        <div class="row"><span class="t">14:50 – 15:20</span><span class="s">Break &amp; Exhibition</span></div>
+        <a class="row" href="#handson" data-target="handson"><span class="t">15:20 – 16:40</span><span class="s">Track Sessions<small>Attended Hands-on · Physical AI Studio</small></span><span class="go" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+  <dl class="credit">
+    <dt>Disclaimer</dt>
+    <dd>Unofficial personal summary of the event. Not official Intel material, and not affiliated with or endorsed by Intel.</dd>
+    <dt>AI assistance</dt>
+    <dd>Organized with the help of <b>Claude (Anthropic)</b>.</dd>
+  </dl>
+  <div class="footer"><span>Intel AI Summit Seoul 2026</span><span>1 / 24</span></div>
+</section>
+
+<!-- COVER: KEYNOTE -->
+<section class="slide cover" id="keynotes">
+  <div class="eyebrow">Intel AI Summit Seoul 2026</div>
+  <div class="kcover">
+    <div class="kleft">
+      <div class="cover-title">Keynote<br><span>Session</span></div>
+      <dl class="cover-info">
+        <dt>Date</dt><dd>Thu, Nov 12, 2026</dd>
+        <dt>Time</dt><dd>10:00 – 12:00 KST</dd>
+        <dt>Venue</dt><dd>Auditorium (3F), COEX, Seoul, South Korea</dd>
+      </dl>
+    </div>
+    <div class="agenda">
+      <a class="row" href="#welcome" data-target="welcome"><span class="t">10:00 – 10:05</span><span class="s">Welcome Address<small>TW Bae · President of Korea, Sales Management Group, Intel</small></span><span class="go" aria-hidden="true">→</span></a>
+      <a class="row" href="#opening" data-target="opening"><span class="t">10:05 – 10:15</span><span class="s">Opening Remarks<small>Santhosh Viswanathan · VP &amp; GM, APJ Sales Management Group, Intel</small></span><span class="go" aria-hidden="true">→</span></a>
+      <a class="row grp" href="#tk1" data-target="tk1"><span class="t">10:30 – 10:50</span><span class="s">Tech Keynote 1 · AI That Moves the World. Built with the ecosystem.<br>From PC to Edge.<small>Dan C Rodriguez · CVP &amp; GM, Edge Computing Group, Intel</small></span><span class="go" aria-hidden="true">→</span></a>
+      <a class="row" href="#tk2" data-target="tk2"><span class="t">10:50 – 11:10</span><span class="s">Tech Keynote 2 · Right-Sized Open Heterogeneous Infrastructure for Agentic AI<small>Anil Nanduri · VP, Chief AI Product, GTM, Data Center Group, Intel</small></span><span class="go" aria-hidden="true">→</span></a>
+      <a class="row" href="#tk3" data-target="tk3"><span class="t">11:10 – 11:20</span><span class="s">Tech Keynote 3 · Purpose Built Silicon in an AI World<small>Marcus Lawrence · VP &amp; GM, Central Engineering Group, Intel</small></span><span class="go" aria-hidden="true">→</span></a>
+      <a class="row grp" href="#lenovo" data-target="lenovo"><span class="t">11:20 – 11:40</span><span class="s">Partner Keynote · Lenovo · Building the Smarter AI Future Together<small>Steve Shin · Executive Director, Lenovo Korea</small></span><span class="go" aria-hidden="true">→</span></a>
+      <a class="row" href="#skhynix" data-target="skhynix"><span class="t">11:40 – 12:00</span><span class="s">Partner Keynote · SK hynix · Memory Beyond Boundaries:<br>Rethinking Memory and System Architecture for Efficient AI Scaling<small>Youngpyo Joo · Vice President, SK hynix</small></span><span class="go" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="footer"><span>Intel AI Summit Seoul 2026 · Keynote</span><span>2 / 24</span></div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide" id="welcome">
+  <div class="sess">Welcome Address<span class="kr-tag">Presented in Korean</span></div>
+  <h1>Three things to take home: <span>Where, How, Who</span></h1>
+  <p class="lead">The 3rd and largest Intel AI Summit in Korea (first held in <b>2024</b>). The host asked attendees to take home three "gifts":</p>
+  <div class="body g3 big">
+    <div class="card"><div class="label">01 · Where is the opportunity</div><div class="kw">Physical AI</div>
+      <p class="desc">AI is moving <b>beyond the data center</b> to PCs, factory floors and robots. Ask what it would change for <b>your business</b>.</p></div>
+    <div class="card"><div class="label">02 · How to build it</div><div class="kw md">Heterogeneous Computing</div>
+      <p class="desc">Not every AI needs the same compute. Combine <b>CPUs, GPUs and accelerators</b>, and choose where AI runs: <b>data center, PC, edge or robot</b>.</p></div>
+    <div class="card"><div class="label">03 · Who to build it with</div><div class="kw">Partners</div>
+      <p class="desc">No one can do it alone. Business happens when <b>companies, customers, startups and developers</b> connect.</p></div>
+  </div>
+  <div class="footer"><span>Welcome Address</span><span>3 / 24</span></div>
+</section>
+
+<!-- SLIDE 1 -->
+<section class="slide" id="opening">
+  <div class="sess">Opening Remarks</div>
+  <h1>The <span>Age of Intelligence</span>, and why Korea is ready</h1>
+  <p class="lead">The world is now in a <b>race toward superintelligence</b>. Four forces drive it, and Korea has four strengths to compete.</p>
+  <div class="row-label">Four forces driving the AI race</div>
+  <div class="body g4 compact">
+    <div class="card"><div class="kw md">Infrastructure</div>
+      <p class="desc">Big tech is spending <b>billions</b> on AI data centers.</p></div>
+    <div class="card"><div class="kw md">Power</div>
+      <p class="desc">Electricity and compute <b>capacity</b> became a new bottleneck.</p></div>
+    <div class="card"><div class="kw md blue">90,000+</div>
+      <p class="desc">AI companies, with <b>frontier</b> and <b>open models</b> evolving fast.</p></div>
+    <div class="card"><div class="kw md">Capital</div>
+      <p class="desc">One of the <b>best times</b> to fund a good AI idea.</p></div>
+  </div>
+  <div class="row-label">Why Korea: picks the hot spots and innovates at scale</div>
+  <div class="body g4 compact">
+    <div class="card white"><div class="kw md blue">DRAM → HBM</div>
+      <p class="desc"><b>High Bandwidth Memory (HBM)</b>, the memory behind AI chips, was first developed in Korea in <b>2013</b>.</p></div>
+    <div class="card white"><div class="kw md blue">~5% of GDP</div>
+      <p class="desc">Invested in R&amp;D, <b>among the highest in the world</b>.</p></div>
+    <div class="card white"><div class="kw md blue">Robotics</div>
+      <p class="desc">Robots already run at <b>industrial scale</b> in Korea.</p></div>
+    <div class="card white"><div class="kw md blue">Government</div>
+      <p class="desc">The government is <b>actively backing AI</b>.</p></div>
+  </div>
+  <div class="footer"><span>Opening Remarks</span><span>4 / 24</span></div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide">
+  <h1>Two frontiers where Korea can win, <span>and Intel's role</span></h1>
+  <div class="body split" style="flex:none">
+    <div class="card"><div class="label">Frontier 1</div><div class="kw">Sovereign AI</div>
+      <p class="desc">A nation running AI on its own terms.</p>
+      <ul>
+        <li>You <b>don't need to control every layer</b>. Own the spots that matter.</li>
+        <li>Korea already has <b class="blue">homegrown LLMs</b> and <b class="blue">memory leadership</b>.</li>
+        <li>Infrastructure should be <b>market-specific and scalable</b>, not one-size-fits-all.</li>
+      </ul></div>
+    <div class="card"><div class="label">Frontier 2</div><div class="kw">Personal AI &amp; Edge</div>
+      <p class="desc">Running AI on the user's own devices, not a distant data center.</p>
+      <ul>
+        <li><b class="blue">Your own model and data</b>. The AI PC is just one example.</li>
+        <li>Korea could <b>reinvent what personal computing looks like</b>.</li>
+        <li><b>Edge</b>: process AI where data is created, cutting delay and cost.</li>
+      </ul></div>
+  </div>
+  <div class="body g3" style="flex:none;margin-top:2.6cqw;margin-bottom:auto">
+    <div class="card white"><div class="label">Intel 01</div><div class="kw md blue">Heterogeneous</div>
+      <p class="desc"><b>CPU + GPU + NPU</b> combined to fit each workload.</p></div>
+    <div class="card white"><div class="label">Intel 02</div><div class="kw md blue">Stronger Edge</div>
+      <p class="desc"><b>Edge AI and robotics</b> solutions.</p></div>
+    <div class="card white"><div class="label">Intel 03</div><div class="kw md blue">Global Scale</div>
+      <p class="desc">Taking <b>Korean innovation to customers worldwide</b>.</p></div>
+  </div>
+  <div class="footer"><span>Opening Remarks</span><span>5 / 24</span></div>
+</section>
+
+<!-- TK1 SLIDE A -->
+<section class="slide" id="tk1">
+  <div class="sess">Tech Keynote 1</div>
+  <h1>Every PC becomes a platform <span>for agents</span></h1>
+  <p class="lead">For most of us, the PC is where AI becomes personal: it is where we create, communicate and collaborate. To help with everyday work, the right intelligence has to run <b>locally</b>.</p>
+  <div class="body two">
+    <div class="card"><div class="label">The AI PC</div><div class="kw md">Core Ultra Series 3</div>
+      <p class="desc">One system-on-chip (SoC), multiple engines. Each task runs on the engine that fits it best.</p>
+      <div class="engines">
+        <b>CPU</b><span>Fast response for everyday work</span>
+        <b>GPU</b><span>Graphics and high-performance AI</span>
+        <b>NPU</b><span>Low-power, sustained AI processing</span>
+      </div>
+      <p class="note"><b>300+</b> designs across commercial and consumer PCs</p></div>
+    <div class="card white"><div class="label">What comes next</div><div class="kw md blue">Computers for agents</div>
+      <p class="desc">Devices where <b>agents, not humans,</b> are the primary users.</p>
+      <ul>
+        <li>Give a goal. The agent gathers context, plans, works across apps and <b>completes the task</b>.</li>
+        <li>When the agent does the work, <b>you get your time back</b>.</li>
+        <li>Agents run continuously and need data and context, so <b>local compute is critical</b>, with the cloud as a hybrid extension.</li>
+      </ul></div>
+  </div>
+  <div class="footer"><span>Tech Keynote 1</span><span>6 / 24</span></div>
+</section>
+
+<!-- TK1 SLIDE B -->
+<section class="slide">
+  <h1>Why the edge needs <span>heterogeneous compute</span></h1>
+  <p class="lead">At the edge, many kinds of AI now run together on <b>small, power-limited devices</b>, and each needs a <b>different kind of compute</b>.</p>
+  <div class="row-label">Each wave of AI needs different compute</div>
+  <div class="body g4 flow">
+    <div class="card"><div class="label">Step 1</div><div class="kw md">Vision AI</div>
+      <p class="desc">A <b>throughput</b> problem. More cameras, fast inference. One accelerator was enough.</p></div>
+    <div class="card"><div class="label">Step 2</div><div class="kw md">Generative AI</div>
+      <p class="desc">Brought distinct <b>prefill and decode</b> stages with different needs.</p></div>
+    <div class="card"><div class="label">Step 3</div><div class="kw md">Agentic AI</div>
+      <p class="desc">Must <b>think, plan and act</b>, then reflect before the next step.</p></div>
+    <div class="card"><div class="label">Step 4</div><div class="kw md blue">Physical AI</div>
+      <p class="desc">Must perceive, reason and act, all in <b>real time</b>.</p></div>
+  </div>
+  <div class="closing">No single accelerator can handle all of this. <b>Heterogeneous compute</b> maps each stage of the pipeline to its best engine, so it is a requirement, not an optimization.</div>
+  <div class="footer"><span>Tech Keynote 1</span><span>7 / 24</span></div>
+</section>
+
+<!-- TK1 SLIDE C -->
+<section class="slide">
+  <h1>Scaling <span>robotics and Physical AI</span></h1>
+  <div class="body two">
+    <div class="card"><div class="label">What the industry needs to scale robots</div>
+      <ol class="needs tight">
+        <li><b>Deployable</b><span>The right total cost of ownership (TCO) and economics of scale</span></li>
+        <li><b>Reliable</b><span>Predictable, able to run autonomously</span></li>
+        <li><b>Open</b><span>An ecosystem that taps independent software vendors (ISVs) worldwide for each industry</span></li>
+      </ol></div>
+    <div class="card white"><div class="label">What Intel delivers</div>
+      <ul>
+        <li><b class="blue">One SoC</b> (Core Ultra Series 3) for real-time control and AI together. No second chip, lower TCO, simpler design.</li>
+        <li><b class="blue">Open tools</b> for developers, hardware builders and solution builders: the Open Edge platform on GitHub and the Robotics AI Suite.</li>
+        <li><b class="blue">Train anywhere, develop anywhere, deploy on Intel.</b></li>
+      </ul></div>
+  </div>
+  <div class="closing">"The AI era will be built through <b>open ecosystems</b>, <b>trusted partnerships</b> and <b>platforms at scale</b>." Intel builds the foundation, keeps it open and gives partners the tools to innovate.</div>
+  <div class="footer"><span>Tech Keynote 1</span><span>8 / 24</span></div>
+</section>
+
+<!-- TK2 SLIDE A -->
+<section class="slide" id="tk2">
+  <div class="sess">Tech Keynote 2</div>
+  <h1>From bigger systems to <span>right-sized infrastructure</span></h1>
+  <p class="lead">For years, AI asked one question: how do we build bigger systems for bigger models? Agents change the work. They think, retrieve data, call tools, act and verify results, so the infrastructure should be <b>sized to the work agents actually do</b>.</p>
+  <div class="body two">
+    <div class="card"><div class="label">Trend 1</div><div class="kw md">Tokens are exploding</div>
+      <p class="desc" style="font-size:2.1cqw">Agents generate far more tokens <b>before you even see an answer</b>, and the infrastructure pays for it.</p></div>
+    <div class="card white"><div class="label">Trend 2</div><div class="kw md blue">Open-weight models caught up</div>
+      <p class="desc" style="font-size:2.1cqw">Developers' use of open-weight models rose from <b>30% to 80% in three months</b>, so enterprises can <b>choose where to run AI</b>.</p></div>
+  </div>
+  <div class="footer"><span>Tech Keynote 2</span><span>9 / 24</span></div>
+</section>
+
+<!-- TK2 SLIDE B -->
+<section class="slide">
+  <h1>Agentic AI needs <span>the right mix of compute</span></h1>
+  <p class="lead">Agents must be orchestrated, routed, secured and executed, so balance <b>CPUs and accelerators</b>, not just GPUs.</p>
+  <div class="body two">
+    <div class="card"><div class="label">What the CPU does</div>
+      <ol class="needs tight">
+        <li><b>Control</b><span>Route each request to the right model and compute, coordinate resources</span></li>
+        <li><b>Execute</b><span>Run and verify agent actions in a sandbox, handle tool and API calls</span></li>
+        <li><b>Balance</b><span>Enough CPU alongside the GPUs to run AI end to end</span></li>
+      </ol></div>
+    <div class="card white"><div class="label">Mix by workload</div>
+      <ol class="needs tight mixn">
+        <li><b>Xeon 6</b><span>Orchestration and execution, up to 288 cores for dense agent work</span></li>
+        <li><b>Crescent Island <em>New</em></b><span>Inference GPU: 160GB memory (up to 480GB), low power, air-cooled</span></li>
+        <li><b>Accelerator</b><span>Low-latency decode for "premium tokens" (partner)</span></li>
+      </ol></div>
+  </div>
+  <div class="closing">Treat them as <b>one pool of resources</b>. As AI inference spreads <b>from device to cloud</b>, Intel aims to cover client, edge and data center.</div>
+  <div class="footer"><span>Tech Keynote 2</span><span>10 / 24</span></div>
+</section>
+
+<!-- TK3 SLIDE A -->
+<section class="slide" id="tk3">
+  <div class="sess">Tech Keynote 3</div>
+  <h1>Why AI needs <span>purpose-built silicon</span></h1>
+  <p class="lead">The winners in AI will build chips <b>designed around specific workloads</b>, rather than squeezing workloads into general-purpose parts.</p>
+  <div class="body two">
+    <div class="card"><div class="label">At AI scale, 1% is a competitive advantage</div>
+      <div class="stats">
+        <div class="st"><b>~330x</b><span>Tokens processed per month in 2 years: 9.7 trillion (2024) to 3.2 quadrillion (2026)</span></div>
+        <div class="st"><b>8x+</b><span>Network data per month: 51 exabytes (EB) in 2020 to 430EB expected in 2030</span></div>
+      </div>
+      <p class="desc" style="font-size:1.75cqw">Every watt and nanosecond adds up, so <b>small efficiency gains unlock outsized value</b>.</p></div>
+    <div class="card white"><div class="label">Why Korea</div>
+      <ol class="needs tight">
+        <li><b>Capital</b><span>Korea's 2027 government budget for chips and Physical AI is roughly double the previous year</span></li>
+        <li><b>Chip ecosystem</b><span>About two-thirds of the world's memory chips are made by two Korean companies</span></li>
+        <li><b>Startups</b><span>400+ AI startups, with AI chip companies racing to scale</span></li>
+      </ol></div>
+  </div>
+  <div class="footer"><span>Tech Keynote 3</span><span>11 / 24</span></div>
+</section>
+
+<!-- TK3 SLIDE B -->
+<section class="slide">
+  <h1>Turning AI ambition <span>into silicon</span></h1>
+  <p class="lead">Korea brings the AI, the capital and the chip ecosystem. Intel brings <b>design expertise, advanced packaging, design services and Foundry</b>.</p>
+  <div class="row-label">Five ways to work together: customers choose the starting point</div>
+  <div class="body g5">
+    <div class="card"><div class="n5">1</div><div class="kw md">Turnkey design</div><p class="desc">Architecture to final layout (Graphic Design System, GDS), with Intel intellectual property (IP)</p></div>
+    <div class="card"><div class="n5">2</div><div class="kw md">Co-design</div><p class="desc">Build the SoC and package around the customer's own IP and design</p></div>
+    <div class="card"><div class="n5">3</div><div class="kw md">Foundry</div><p class="desc">Move an existing design to Intel Foundry, tuned for power, performance and area</p></div>
+    <div class="card"><div class="n5">4</div><div class="kw md">Packaging</div><p class="desc">Design the package around the customer's silicon, mixing in Intel chiplets</p></div>
+    <div class="card"><div class="n5">5</div><div class="kw md">Customize</div><p class="desc">Tailor existing Intel products or add Intel NPU, GPU and x86 IP</p></div>
+  </div>
+  <div class="closing">"Purpose-built silicon is how <b>AI ambition becomes real products</b> that unlock real value."</div>
+  <div class="footer"><span>Tech Keynote 3</span><span>12 / 24</span></div>
+</section>
+
+<!-- LENOVO SLIDE -->
+<section class="slide" id="lenovo">
+  <div class="sess">Partner Keynote · Lenovo<span class="kr-tag">Presented in Korean</span></div>
+  <h1>From what AI can do <span>to what we can do with AI</span></h1>
+  <p class="lead">For businesses, the question is no longer whether to use AI, but <b>where to use it and how to run it</b>.</p>
+  <div class="body g3 tri">
+    <div class="card"><div class="label">Connect every environment</div><div class="kw md">Hybrid AI</div>
+      <p class="desc">Choose <b>cloud, data center or edge</b> for each workload based on data, security, regulation, performance and cost.</p></div>
+    <div class="card"><div class="label">AI that works for you</div><div class="kw md">Personal AI</div>
+      <p class="desc">AI on personal devices that understands your information and way of working, growing into a <b>personal AI assistant</b>.</p></div>
+    <div class="card"><div class="label">Run the business differently</div><div class="kw md">Enterprise AI</div>
+      <p class="desc">Success depends on <b>using AI to change how the business runs</b>, backed by data, infrastructure, security and an ecosystem.</p></div>
+  </div>
+  <div class="closing">From AI PCs and workstations to data centers and the edge, <b>Lenovo and Intel</b> are building the foundation for a <b>Smarter AI Future</b>.</div>
+  <div class="footer"><span>Partner Keynote · Lenovo</span><span>13 / 24</span></div>
+</section>
+
+<!-- SK HYNIX SLIDE -->
+<section class="slide" id="skhynix">
+  <div class="sess">Partner Keynote · SK hynix<span class="kr-tag">Presented in Korean</span></div>
+  <h1 style="font-size:3cqw">Put memory <span>at the center</span></h1>
+  <p class="lead">Agentic AI pushes memory demand higher, and chips have hit the <b>memory wall</b>: there is no room left to attach more memory. The answer is a paradigm shift in system design.</p>
+  <div class="body two">
+    <div class="card"><div class="label">Today</div><div class="kw md">Memory stuck in each server</div>
+      <p class="desc">Each CPU and GPU keeps its own memory and passes data over the network. Copies sit idle, capacity is wasted, and data is often <b>thrown away and recomputed</b>.</p></div>
+    <div class="card white"><div class="label">Proposed</div><div class="kw md blue">A shared memory pool</div>
+      <div class="racks">
+        <span class="rk">GPU racks</span><span class="rk">CPU racks</span><span class="ar">⇄</span><span class="rk mem">Memory rack<small>tens to ~200TB</small></span>
+      </div>
+      <p class="desc">Compute racks share one large pool, like a <b>car-sharing fleet</b> instead of every household owning more cars. RDMA/RoCE links the racks, and CXL can extend it within a rack.</p></div>
+  </div>
+  <div class="closing">Benefits: <b>higher memory utilization</b>, <b>faster responses</b>, simpler data management. In a multi-turn agent test with a partner, keeping the KV cache in the pool instead of recomputing it improved both average and tail latency.</div>
+  <div class="footer"><span>Partner Keynote · SK hynix</span><span>14 / 24</span></div>
+</section>
+
+<!-- LUNCH -->
+<section class="slide" id="lunch">
+  <div class="lunch">
+    <div class="lunch-text">
+      <div class="eyebrow">Intel AI Summit Seoul 2026 · Break</div>
+      <h1>Lunch Break <span>&amp; Exhibition</span></h1>
+      <dl class="cover-info">
+        <dt>Time</dt><dd>12:00 – 13:10 KST</dd>
+      </dl>
+      <p class="lead">The schedule included 30+ AI technology booths and a variety of booth events.</p>
+      <div class="menu">
+        <div class="label">Sandwich box</div>
+        <ul>
+          <li>Ham &amp; cheese club sandwich</li>
+          <li>Chicken ciabatta sandwich with lemon sauce</li>
+          <li>Green salad with yuzu dressing</li>
+          <li>Seasonal fruits, cookie, orange juice</li>
+        </ul>
+      </div>
+    </div>
+    <div class="photos">
+      <img src="img/lunch-menu.jpg" alt="Sandwich box menu sign in front of the Intel AI Summit Seoul 2026 stage, with a cart of lunch boxes">
+      <img src="img/lunch-box.jpg" alt="Open lunch box with two sandwiches, salad, fruit cup, cookie and orange juice">
+    </div>
+  </div>
+  <div class="footer"><span>Lunch Break</span><span>15 / 24</span></div>
+</section>
+
+<!-- TRACK SESSIONS -->
+<section class="slide cover" id="tracks">
+  <div class="eyebrow">Intel AI Summit Seoul 2026 · Afternoon</div>
+  <div class="kcover tcover">
+    <div class="kleft">
+      <div class="cover-title">Track<br><span>Sessions</span></div>
+      <div class="tstack">
+        <div class="trk"><div class="tn">Track 1</div><div class="tt">AI Infra &amp; Sovereign AI</div><div class="tr">Grand Ballroom 103 (1F)</div></div>
+        <div class="trk sel"><div class="badge">✓ Attended</div><div class="tn">Track 2</div><div class="tt">Physical AI &amp; Ecosystem</div><div class="tr">Grand Ballroom 104+105 (1F)</div></div>
+        <div class="trk"><div class="tn">Track 3</div><div class="tt">Enterprise &amp; Edge AI</div><div class="tr">Auditorium (3F)</div></div>
+      </div>
+    </div>
+    <div class="tright">
+      <div class="label">Track 2 · Physical AI &amp; Ecosystem · Grand Ballroom 104+105 (1F)</div>
+      <div class="agenda tagenda">
+        <a class="row" href="#t2s1" data-target="t2s1"><span class="t">13:10 – 13:30</span><span class="s">Open Edge Approach: Build with Ecosystem, Delivered at the Edge<small>Wei Yang Toh · GM, Ecosystem Builders &amp; Education Division, Intel</small><small>Won Young Choi · Principal Solution Architect, Red Hat</small></span><span class="go" aria-hidden="true">→</span></a>
+        <a class="row" href="#t2s2" data-target="t2s2"><span class="t">13:30 – 13:50</span><span class="s">The Future of Robotics: Unlocking the Opportunities of Physical AI<small>Nagesh Puppala · General Manager, Physical AI &amp; Robotics, Intel</small></span><span class="go" aria-hidden="true">→</span></a>
+        <a class="row" href="#t2s3" data-target="t2s3"><span class="t">13:50 – 14:10</span><span class="s">Edge Architectures for Modern Mission Systems<small>Prakash Kartha · General Manager, Federal &amp; Aerospace, Intel</small></span><span class="go" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Intel AI Summit Seoul 2026 · Track Sessions</span><span>16 / 24</span></div>
+</section>
+
+<!-- TRACK 2 · SESSION 1 · SLIDE A -->
+<section class="slide" id="t2s1">
+  <div class="sess">Open Edge Approach</div>
+  <h1>Three layers of AI <span>at the edge</span></h1>
+  <p class="lead">The edge sits between the data center and the PC. There, <b>Edge AI, Agentic AI and Physical AI</b> build on each other, and each solves a different problem.</p>
+  <div class="body layers">
+    <div class="lyr top"><div class="lh"><div class="label">Layer 3 · Closes the loop</div><div class="kw md blue">Physical AI</div></div>
+      <p class="desc">Robots sense, move and act, all in <b>real time</b>.</p>
+      <p class="ex">e.g. shelf-scanning robots, autonomous mobile robots (AMRs)</p></div>
+    <div class="lyr"><div class="lh"><div class="label">Layer 2 · Overlay</div><div class="kw md">Agentic AI</div></div>
+      <p class="desc">Agents plan and run <b>multi-step tasks</b> 24/7 on top of Edge AI.</p>
+      <p class="ex">e.g. production copilot, autonomous line monitoring</p></div>
+    <div class="lyr base"><div class="lh"><div class="label">Layer 1 · Foundation</div><div class="kw md">Edge AI</div></div>
+      <p class="desc">Cameras and sensors turn data into insight. A <b>throughput</b> problem.</p>
+      <p class="ex">e.g. self-checkout, defect detection</p></div>
+  </div>
+  <div class="closing"><b>No one size fits all.</b> Edge AI is not a data center squeezed into a box. Each industry needs its own form factor, model, power budget and TCO.</div>
+  <div class="footer"><span>Track 2 · Open Edge Approach</span><span>17 / 24</span></div>
+</section>
+
+<!-- TRACK 2 · SESSION 1 · SLIDE B -->
+<section class="slide">
+  <h1>Open Edge: <span>build with the ecosystem</span></h1>
+  <p class="lead">Intel provides open-source building blocks for its silicon, and partners take solutions to market <b>faster</b>.</p>
+  <div class="body two">
+    <div class="card"><div class="label">Guest: Red Hat on Physical AI</div>
+      <ol class="needs tight">
+        <li><b>Real time</b><span>Heavy AI perception must run alongside motor control that never misses a deadline</span></li>
+        <li><b>Security</b><span>Robots act in the real world, so protect everything from supply chain to AI models</span></li>
+        <li><b>Open foundation</b><span>Customers build business value instead of rebuilding the software stack</span></li>
+      </ol></div>
+    <div class="card white"><div class="label">Three routes to market</div>
+      <ol class="needs tight">
+        <li><b>ISVs</b><span>Deliver solutions with software vendors</span></li>
+        <li><b>Platform software</b><span>Partners like Red Hat harden the stack</span></li>
+        <li><b>OEM, ODM, SI</b><span>Build systems that fit each customer's needs, power and TCO</span></li>
+      </ol></div>
+  </div>
+  <div class="closing">Demo: a humanoid robot on Intel and Red Hat <b>spots defects on a conveyor and sorts parts</b>, while a real-time kernel keeps motor control on time.</div>
+  <div class="footer"><span>Track 2 · Open Edge Approach</span><span>18 / 24</span></div>
+</section>
+
+<!-- TRACK 2 · SESSION 2 · SLIDE A -->
+<section class="slide" id="t2s2">
+  <div class="sess">The Future of Robotics</div>
+  <h1>Why Physical AI now, <span>and what stands in the way</span></h1>
+  <p class="lead">AI is starting to <b>sense, reason and act</b> in the physical world. Many companies will need a <b>Physical AI strategy</b>.</p>
+  <div class="body two">
+    <div class="card"><div class="label">Four business drivers</div>
+      <ol class="needs tight dense">
+        <li><b>Labor</b><span>Aging populations shrink the skilled workforce</span></li>
+        <li><b>Productivity</b><span>Adapt fast to demand and product mix</span></li>
+        <li><b>Quality</b><span>Precision lifts yield in chips and electronics</span></li>
+        <li><b>Safety</b><span>Robots take on hazardous, repetitive work</span></li>
+      </ol></div>
+    <div class="card white"><div class="label">Five barriers from demo to deployment</div>
+      <ol class="needs tight dense">
+        <li><b>Generality vs cost</b><span>The most capable robot is not the most economical</span></li>
+        <li><b>Integration</b><span>Too many sensors, models and vendors to stitch</span></li>
+        <li><b>Compute limits</b><span>Growing models vs power, size and cost</span></li>
+        <li><b>Reliability</b><span>Many pilots never reach production</span></li>
+        <li><b>Readiness to scale</b><span>Skills, processes and infrastructure</span></li>
+      </ol></div>
+  </div>
+  <div class="footer"><span>Track 2 · The Future of Robotics</span><span>19 / 24</span></div>
+</section>
+
+<!-- TRACK 2 · SESSION 2 · SLIDE B -->
+<section class="slide">
+  <h1>Three principles <span>for practical Physical AI</span></h1>
+  <p class="lead">Intel's tools aim to let developers <b>train anywhere, simulate anywhere and deploy on Intel</b>: PyTorch XPU, Physical AI Studio for fine-tuning, and the Robotics AI Suite.</p>
+  <div class="body g3 flow">
+    <div class="card"><div class="label">01 · Form factor</div><div class="kw md">Utility before embodiment</div>
+      <p class="desc">Start with <b>the job</b>, not the robot. Humanoids cost $150K–500K and run about 2–4 hours, while a factory shift is 8–12.</p></div>
+    <div class="card"><div class="label">02 · Models</div><div class="kw md">Specialized skills</div>
+      <p class="desc">Not one giant model. <b>Small models packaged as reusable skills</b>, stitched together by an agent.</p></div>
+    <div class="card"><div class="label">03 · Placement</div><div class="kw md blue">Right compute, right place</div>
+      <p class="desc"><b>Robot</b>: real-time control, safety. <b>Edge</b>: planning, fleets. <b>Cloud</b>: training, simulation.</p></div>
+  </div>
+  <div class="closing">Guest: Movensys (Korea) runs <b>AI and real-time motion control on one chip</b> (Core Ultra Series 3), instead of an AI computer plus a separate controller.</div>
+  <div class="footer"><span>Track 2 · The Future of Robotics</span><span>20 / 24</span></div>
+</section>
+
+<!-- TRACK 2 · SESSION 3 · SLIDE A -->
+<section class="slide" id="t2s3">
+  <div class="sess">Edge for Mission Systems</div>
+  <h1>Real-time AI <span>where the network can fail</span></h1>
+  <p class="lead"><b>40 years</b> in defense and aerospace. Every mission needs <b>real-time AI on small, low-power devices</b>.</p>
+  <div class="body two">
+    <div class="card"><div class="label">Three requirements</div>
+      <ol class="needs tight dense">
+        <li><b>Real time + AI, together</b><span>Deterministic control and AI inference in one system</span></li>
+        <li><b>Works in DDIL</b><span><b class="ini">D</b>enied, <b class="ini">d</b>egraded, <b class="ini">i</b>ntermittent or <b class="ini">l</b>imited communications</span></li>
+        <li><b>Resilience</b><span>Keeps running when things go wrong, e.g. redundant compute in lockstep</span></li>
+      </ol></div>
+    <div class="card white"><div class="label">Five domains</div>
+      <ol class="needs tight dense">
+        <li><b>Mission systems</b><span>Radar, signals intelligence, command and control</span></li>
+        <li><b>Soldier systems</b><span>Size, weight, power and battery life are critical</span></li>
+        <li><b>Uncrewed systems</b><span>Drones plus ground and sea platforms</span></li>
+        <li><b>Space</b><span>Satellites, launch vehicles, ground stations</span></li>
+        <li><b>Air mobility</b><span>Avionics, air traffic control, vertiports</span></li>
+      </ol></div>
+  </div>
+  <div class="footer"><span>Track 2 · Edge for Mission Systems</span><span>21 / 24</span></div>
+</section>
+
+<!-- TRACK 2 · SESSION 3 · SLIDE B -->
+<section class="slide">
+  <h1>What Intel brings <span>to the mission edge</span></h1>
+  <p class="lead">Silicon that lasts for the life of a program, security built into hardware, and software that shortens the path <b>from concept to deployment</b>.</p>
+  <div class="body g3 flow">
+    <div class="card"><div class="label">01 · Hardware</div><div class="kw md">Built to last</div>
+      <p class="desc"><b>10-year supply</b>, -55°C to 125°C, always-on operation and functional safety evidence.</p></div>
+    <div class="card"><div class="label">02 · Security</div><div class="kw md">Rooted in hardware</div>
+      <p class="desc">Secure boot, tamper detection, root of trust and <b>attestation</b> against supply-chain attacks.</p></div>
+    <div class="card"><div class="label">03 · Software</div><div class="kw md blue">Fed/Aero AI Suite</div>
+      <p class="desc">Part of the Open Edge Platform. Sample apps plus <b>skills for AI coding agents</b> such as Claude or Codex.</p></div>
+  </div>
+  <div class="closing">Blueprints for a rugged handheld and a drone. <b>Semantic compression</b> sends only what matters to the mission, not every pixel, so it works on weak links.</div>
+  <div class="footer"><span>Track 2 · Edge for Mission Systems</span><span>22 / 24</span></div>
+</section>
+
+<!-- TRACK SESSIONS 2 · HANDS-ON -->
+<section class="slide cover" id="handson">
+  <div class="eyebrow">Intel AI Summit Seoul 2026 · Afternoon · 15:20 – 16:40</div>
+  <div class="kcover tcover">
+    <div class="kleft">
+      <div class="cover-title">Track<br><span>Sessions</span></div>
+      <div class="tstack four">
+        <div class="trk"><div class="tn">Track 1</div><div class="tt">AI Infra &amp; Sovereign AI</div><div class="tr">Grand Ballroom 103 (1F)</div></div>
+        <div class="trk"><div class="tn">Track 2</div><div class="tt">Physical AI &amp; Ecosystem</div><div class="tr">Grand Ballroom 104+105 (1F)</div></div>
+        <div class="trk"><div class="tn">Track 3</div><div class="tt">Enterprise &amp; Edge AI</div><div class="tr">Auditorium (3F)</div></div>
+        <div class="trk sel"><div class="badge">✓ Attended</div><div class="tn">Hands-on</div><div class="tt">Physical AI Studio</div><div class="tr">Grand Ballroom 101 (1F)</div></div>
+      </div>
+    </div>
+    <div class="tright">
+      <div class="label">Hands-on · Physical AI Studio · Grand Ballroom 101 (1F)</div>
+      <div class="agenda tagenda">
+        <a class="row" href="https://github.com/johyeongseob/intel-ai-summit-seoul-2026/blob/main/hands-on/SESSION.md" target="_blank" rel="noopener"><span class="t">15:20 – 16:40</span><span class="s">Hands-on: Physical AI Studio<small>Intel's tool for fine-tuning robot AI models, introduced in Track 2's robotics session</small><small class="gh">Session notes on GitHub</small></span><span class="go" aria-hidden="true">↗</span></a>
+      </div>
+      <a class="mybox" href="https://github.com/johyeongseob/intel-ai-summit-seoul-2026/tree/main/hands-on" target="_blank" rel="noopener">
+        <div class="label">Personal follow-up</div>
+        <div class="mt">Reproduced on my own <span aria-hidden="true">↗</span></div>
+        <div class="md">Reproducing the hands-on lab in simulation after the session</div>
+        <div class="gh">Code on GitHub</div>
+      </a>
+    </div>
+  </div>
+  <div class="footer"><span>Intel AI Summit Seoul 2026 · Hands-on</span><span>23 / 24</span></div>
+</section>
+
+<!-- CLOSING -->
+<section class="slide cover closing-cover">
+  <div class="eyebrow">Intel AI Summit Seoul 2026 · Thu, Nov 12, 2026 · COEX, Seoul</div>
+  <div class="cover-main">
+    <div class="cover-title">Thanks for <span>reading</span></div>
+    <img class="banner" src="img/closing.jpg" alt="The Intel AI Summit Seoul 2026 stage display outside the COEX Grand Ballroom">
+  </div>
+  <dl class="credit">
+    <dt>GitHub</dt>
+    <dd><a href="https://github.com/johyeongseob/intel-ai-summit-seoul-2026" target="_blank" rel="noopener">github.com/johyeongseob/intel-ai-summit-seoul-2026</a></dd>
+    <dt>Disclaimer</dt>
+    <dd>Unofficial personal summary. Not affiliated with or endorsed by Intel.</dd>
+    <dt>AI assistance</dt>
+    <dd>Organized with the help of <b>Claude (Anthropic)</b>.</dd>
+  </dl>
+  <div class="footer"><span>Intel AI Summit Seoul 2026</span><span>24 / 24</span></div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prevBtn" aria-label="Previous slide">‹</button>
+  <div class="dots" id="dots"></div>
+  <button id="nextBtn" aria-label="Next slide">›</button>
+</div>
+<div class="hint">Use ← → arrow keys to navigate · F for full screen</div>
+
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('#deck .slide')];
+  const dots=document.getElementById('dots');
+  const prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementById('nextBtn');
+  let i=0;
+  slides.forEach((_,k)=>{const d=document.createElement('span');d.onclick=()=>go(k);dots.appendChild(d);});
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>{s.classList.toggle('active',k===i);s.classList.toggle('prev',k<i);});
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    prevBtn.disabled=i===0; nextBtn.disabled=i===slides.length-1;
+    try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+  }
+  document.querySelectorAll('[data-target]').forEach(el=>el.addEventListener('click',e=>{
+    const t=document.getElementById(el.dataset.target); const k=slides.indexOf(t);
+    if(k>=0){e.preventDefault();go(k);}
+  }));
+  prevBtn.onclick=()=>go(i-1); nextBtn.onclick=()=>go(i+1);
+  document.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('a,button'))return;
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(i+1);}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1);}
+    else if(e.key==='Home')go(0);
+    else if(e.key==='End')go(slides.length-1);
+    else if(e.key==='f'||e.key==='F'){
+      if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+  let x0=null,y0=null;
+  document.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(x0===null)return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(dx<0?i+1:i-1); x0=y0=null;
+  });
+  const hint=document.querySelector('.hint');
+  if(hint&&window.matchMedia('(pointer:coarse)').matches)hint.textContent='Swipe left or right to navigate';
+  const h=parseInt(location.hash.slice(1),10);
+  go(isNaN(h)?0:h-1);
+})();
+</script>
+
+</body>
+</html>
