@@ -8,7 +8,7 @@
   <em>The final ACT model, <code>act-onecube50-10ep</code>, in 20 trials (real time): 14 of 20 placed the cube in the PLACE AREA. Details under <a href="#final-measurement">Final measurement</a>.</em>
 </p>
 
-I reproduce the Physical AI Studio hands-on session from **[Intel AI Summit Seoul 2026](SESSION.md)** in simulation only, without robot hardware, by implementing the cube pick-and-place task myself.
+I reproduce the **[Physical AI Studio hands-on session](SESSION.md)** from **Intel AI Summit Seoul 2026** in simulation only, without robot hardware, by implementing the cube pick-and-place task myself.
 
 ## Implementation
 
